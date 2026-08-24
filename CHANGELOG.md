@@ -11,6 +11,31 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.3.0-team.2 — 2026-08-24
+
+### Changed: the developer environment is now an explicit scope exclusion
+
+`llmdoc` no longer documents how to set up, build, or launch a project on a developer's own machine. `skills/llmdoc/references/doc-structure.md` gains a `Scope exclusions` section — the first entry of a category that is deliberately open for future exclusions — naming what is out:
+
+- toolchain locations and per-machine paths (SDK/JDK homes, package-manager settings files, credential stores);
+- build / test / run command lines and their flag sets;
+- local launch configuration (environment variables, JVM or CLI flags, profile switches, local ports, config-server addresses);
+- "getting started" / "project setup" / "how to run locally" guides under any name.
+
+**Rationale.** These values differ per machine and per developer preference, so a tracked doc is wrong for most readers by construction. Worse, it is not inert: a documented setup exerts standing pressure to converge on one person's environment, and a developer who wants a different launch configuration must either fight the doc or spend context reconciling with it. Meanwhile every reader pays cold-start budget for it, and the reader who already has a working environment gets nothing back. The shared parts belong in the project's own `README`/`CONTRIBUTING`; the machine-specific parts belong in personal tooling (shell profile, IDE run configuration, personal agent skill). llmdoc references neither — a pointer is still a maintained claim.
+
+**Boundary.** The exclusion is about procedures and per-machine values, not about build files. Architectural facts those files encode stay fully in scope: module graph and dependency direction, which configuration source is authoritative, produced artifacts, deployment topology. The test is *document the fact, never the procedure* — "runtime configuration is loaded from X, not from in-repo resources" is in; "export Y and run Z" is out.
+
+**Enforcement at every stage** (the rule is stated once and referenced, not restated as prose everywhere):
+
+- `commands/init.md`: investigation must not slice a developer-environment theme or spend budget deriving setup steps, command lines, or launch parameters; step 4 must not create a project-setup guide under any name;
+- `commands/update.md`: a signal asking for build/run documentation takes the **discard** exit, never the doc-gap exit — there is no gap to close under an exclusion; `recorder` deletes tracked docs that fall under an exclusion when the range touches them, instead of refreshing their machine-local values;
+- `agents/investigator.md` + `.codex/agents/llmdoc-investigator.toml`: do not gather that evidence at all — it can never be promoted, so collecting it is pure context burn;
+- `agents/recorder.md` + `.codex/agents/llmdoc-recorder.toml`: never write it, never link to where it lives, and delete existing such docs along with their index and cross-doc links in the same run;
+- `llmdoc/architecture/init-investigation-orchestration.md`: a new invariant — coverage checks must not count the absence of a setup guide as a blind spot.
+
+Also updated: both READMEs (new `Out of scope: the developer environment` subsection under the layout section).
+
 ## 2.3.0-team.1 — 2026-08-21
 
 ### Added: `/llmdoc:review` two-layer code review (command + Codex skill)

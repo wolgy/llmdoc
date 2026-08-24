@@ -40,6 +40,7 @@ Why:
    - Bias toward coverage, not just speed. `init` should leave a reusable retrieval map, not only enough facts to draft a first document set.
    - Split by theme, not by random directories. Good slices include repo shape and entrypoints, runtime architecture, feature areas, tests and quality signals, and delivery or ops surfaces when present.
    - Explicitly cover the major repo surfaces that exist. At minimum, consider public interface docs, command contracts, agent prompts, runtime or tool configuration, quality signals, and integration surfaces.
+   - Do not slice a developer-environment or local build/run theme, and do not spend investigation budget deriving setup steps, command lines, or launch parameters — see Scope exclusions in the skill's `doc-structure.md`. Reading build and config files for the module graph, dependency direction, and the authoritative configuration source stays in scope.
    - Prefer `depth=deep` for the core investigation slices. Use `depth=quick` only for clearly secondary slices.
    - Persist reports under `.llmdoc-tmp/investigations/`.
    - Do not wait for the repository to be "large enough" before splitting. Split whenever doing so will produce better coverage or clearer retrieval maps.
@@ -59,6 +60,7 @@ Why:
    - Ensure `llmdoc/index.md` does not duplicate the ordered startup list in `llmdoc/startup.md`.
    - Ensure `llmdoc/startup.md` does not duplicate the global category catalog from `llmdoc/index.md`.
    - Create `llmdoc/overview/project-overview.md`.
+   - Do not create a project-setup / getting-started / how-to-run-locally guide, under that or any other name. Machine-local environment and launch configuration is a scope exclusion, not a gap to record.
    - In the first stable pass, prioritize 2-3 core architecture or reference docs that capture the system's deepest invariants, flows, and contracts. Do not spread the first pass across many shallow documents.
    - Create focused architecture and reference docs based on the investigation reports, then expand into additional smaller docs only after the core docs are deep enough to stand on their own.
    - Treat document length as a quality tradeoff, not a hard limit. If a core doc needs more space to preserve causal flow, invariants, and terminology, keep it cohesive before splitting.

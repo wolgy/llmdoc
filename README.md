@@ -10,13 +10,14 @@
 
 ## About This Fork
 
-This repository is a fork of [TokenRollAI/llmdoc](https://github.com/TokenRollAI/llmdoc), diverging at upstream **v2.3.0** (commit `1ad676f`, 2026-07-28). Everything below v2.3.0 — bounded cold-start context, L0/L1 routing, commit-watermark updates, lifecycle-aware hooks — is inherited from upstream unchanged. The fork (v2.3.0-team.1) differs in five ways:
+This repository is a fork of [TokenRollAI/llmdoc](https://github.com/TokenRollAI/llmdoc), diverging at upstream **v2.3.0** (commit `1ad676f`, 2026-07-28). Everything below v2.3.0 — bounded cold-start context, L0/L1 routing, commit-watermark updates, lifecycle-aware hooks — is inherited from upstream unchanged. The fork (v2.3.0-team.2) differs in six ways:
 
 1. **Narrative process memory is removed.** Upstream stores per-task reflections (`memory/reflections/`, written by a `reflector` agent), durable decisions (`memory/decisions/`), and a count-triggered `lessons-learned.md` archive. This fork deletes all three surfaces and the `reflector` agent. Rationale: a stable-doc claim is falsifiable against the repository, but a narrative about a past task is not — and unverifiable narratives that get read as quality input contaminate future work. Process signals are instead **triaged at update time into exactly three exits**: a verifiable stable-doc fix applied in the same run, an actionable `doc-gaps.md` entry with closure criteria, or the trash. `memory/` holds a single file (`doc-gaps.md`) with no permanent residents; durable design rationale is written into stable-doc prose as current-state facts.
 2. **`/llmdoc:review` is added** (`llmdoc-review` in Codex): a read-only two-layer change-set review — the native pass (correctness, concurrency, security, tests) plus a compliance pass against project llmdoc conventions and the team baseline. Every compliance finding must cite the written rule it violates; registered deviations suppress findings, stale deviation reasons are themselves reported, and applicable checklist items are evaluated per ID.
 3. **`/llmdoc:team-init` is added** (`llmdoc-team-init` in Codex): initializes or retrofits a project governed by a shared team baseline repository — asks for the baseline's sibling location (fail-closed when unreadable), wires in the gate (`must/team-standards.md`) and the deviation registry (`reference/team-overrides.md`) from the baseline's own templates, and generates project docs as deltas that reference team rules instead of copying them.
 4. **The team baseline layer is a first-class concept**: the machine-readable `- team-baseline-path:` declaration, the baseline-is-read-only invariant in `recorder`, generic fallback templates, and a defined two-layer knowledge model in the doc-structure reference.
 5. **`.llmdoc-tmp/` cleanup is active, not just permitted.** Upstream grants permission to delete scratch artifacts but nothing ever deletes them. This fork adds deterministic cleanup: `/llmdoc:update` garbage-collects consumed investigation reports after every successful watermark advance, `/llmdoc:init` re-bootstrap drops reports that are stale by their own metadata, and the optional `Stop` hook prunes its own logs after 7 days.
+6. **The developer environment is an explicit scope exclusion.** A `Scope exclusions` category is added to the doc-structure reference, and its first entry puts machine-local setup out of scope: toolchain paths, build/test/run command lines and their flags, local launch configuration, and "project setup" guides under any name. Rationale: those values differ per machine and per developer preference, so a tracked doc is wrong for most readers by construction — and it is not inert, because a documented setup pressures everyone toward one person's environment while costing every reader cold-start budget. The exclusion is enforced at each stage rather than stated once and ignored: `investigator` does not gather the evidence, `init` does not slice the theme or emit the guide, `update` discards such signals instead of recording a doc-gap, and `recorder` deletes existing such docs instead of refreshing them. Architectural facts that build and deploy files encode stay fully in scope — document the fact, never the procedure.
 
 The full change record, rationale, and migration guide for existing projects live in [CHANGELOG.md](CHANGELOG.md).
 
@@ -172,6 +173,14 @@ llmdoc/
 They should link to each other, but they should not repeat the same content.
 
 `.llmdoc-tmp/` is a local temporary context cache. Investigator reports can persist across nearby sessions and help avoid repeated research, but they are ignored by git, not indexed, and not a source of truth. Promote only durable conclusions into tracked `llmdoc/` docs.
+
+### Out of scope: the developer environment
+
+llmdoc does not document how to set up, build, or launch the project on a developer's machine — toolchain paths, build/test/run command lines and their flags, local launch configuration (env vars, JVM/CLI flags, profile switches, local ports, config-server addresses), or a "project setup" guide under any name.
+
+Those values differ per machine and per developer preference, so a tracked doc is wrong for most readers and pushes everyone toward one person's setup. `init` does not investigate that surface, `update` discards signals asking for it instead of recording a doc-gap, and `recorder` deletes such a doc rather than refreshing it. Keep the shared parts in the project's own `README`/`CONTRIBUTING` and the machine-specific parts in personal tooling.
+
+Architectural facts that build and deploy files happen to encode — module graph, dependency direction, the authoritative configuration source, produced artifacts, deployment topology — remain fully in scope. Document the fact, not the procedure.
 
 ## Internal Agents
 

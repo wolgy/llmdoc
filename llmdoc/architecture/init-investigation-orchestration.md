@@ -17,6 +17,7 @@
 - Start a first wave of focused investigators, usually 3-5 in parallel for non-trivial repositories.
 - Split by theme instead of arbitrary directories. Typical slices are repo shape and entrypoints, runtime architecture, feature areas, tests and quality signals, and delivery or ops surfaces when present.
 - Make coverage explicit. The init flow should deliberately touch the major repo surfaces that exist rather than assuming a few deep slices are enough.
+- Exclude the developer-environment surface from slicing. Setup steps, build command lines, and local launch parameters are a documented scope exclusion, so investigating them produces evidence that can never be promoted.
 - Prefer `depth=deep` for core slices and use `depth=quick` only for clearly secondary slices.
 - Run a follow-up investigation pass to resolve gaps, conflicts, and cross-cutting relationships discovered by the first wave.
 - Before synthesis, consolidate covered slices, intentionally skipped areas, and unresolved uncertainty so `recorder` sees both knowledge and gaps.
@@ -27,6 +28,7 @@
 - `/llmdoc:init` should not default to a single broad investigation pass on non-trivial repositories.
 - `/llmdoc:init` should not treat partial slice coverage as "comprehensive enough" without an explicit coverage check.
 - `/llmdoc:init` should not flatten deep investigation into many shallow stable docs during the first pass.
+- `/llmdoc:init` should not emit a project-setup / getting-started / how-to-run-locally guide, and coverage checks should not count its absence as a blind spot.
 - Investigation scratch belongs in `.llmdoc-tmp/investigations/`.
 - Public docs and command contracts should describe the same init behavior.
 - Codex agent limits should allow at least one level of follow-up investigation rather than capping the workflow at depth `1`.

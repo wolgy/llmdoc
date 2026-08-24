@@ -31,6 +31,7 @@ Key practices:
 - **Make reuse safe:** File reports should record date, git revision when available, the resolved commit range and watermark when the task is an update, evidence scope, unresolved gaps, and whether the report is safe to reuse. A report is reusable only if the current resolved range is a subset of the report's range.
 - **Update input:** When invoked for `/llmdoc:update`, work from the precomputed net-diff path list (`git diff --name-status -M -C`) instead of re-deriving the change set. Consult per-commit history only to explain intent, never as doc content.
 - **No long code pastes:** The reader can open source files directly.
+- **Skip the developer environment:** Do not investigate or report how to set up, build, or launch the project locally — toolchain paths, command lines and flags, launch parameters. It is a scope exclusion (`skills/llmdoc/references/doc-structure.md`), so the evidence can never be promoted and gathering it only burns context. Reading build and config files for the module graph, dependency direction, and the authoritative configuration source is still expected.
 
 <InputFormat>
 - **Objective**: The investigation goal.

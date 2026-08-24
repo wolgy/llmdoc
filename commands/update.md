@@ -130,13 +130,14 @@ Self-authored test: a commit is self-authored when its author email (`git log -1
    - Route every signal to exactly one exit:
      - **fix now**: the signal traces to a stable-doc defect (wrong claim, missing routing, ambiguous contract) that is verifiable against the current repository — fold the fix into step 6.
      - **doc-gap**: real but not fixable in this run — add an actionable entry with closure criteria to `llmdoc/memory/doc-gaps.md`.
-     - **discard**: not attributable to a verifiable doc defect — treat as noise.
+     - **discard**: not attributable to a verifiable doc defect — treat as noise. A signal asking for developer-environment or local build/run documentation is discarded here, never promoted to a doc-gap: it is a scope exclusion (skill `doc-structure.md`), so there is no gap to close.
    - Never write narrative memory files. Unverifiable process narratives do not belong anywhere under `llmdoc/`.
    - Routine `fast` updates with no signals skip this step.
 
 6. Update stable llmdoc with `recorder`.
    - Update only the impacted docs, against the batch-tip state.
    - Remove or correct stable-doc claims that no longer match the current code.
+   - Delete tracked docs that fall under a scope exclusion (skill `doc-structure.md`) when the range touches them; do not refresh their machine-local values.
    - Split documents aggressively instead of appending to a large file.
    - Reconcile `llmdoc/memory/doc-gaps.md`: close resolved gaps, mark stale gaps, add only actionable new gaps with closure criteria.
    - Keep the cold-start pack (`index.md` + `startup.md` + `must/`) under 24 KiB by default. In a monolith, preserve a small L0 root router and route leaf docs through subsystem indexes.

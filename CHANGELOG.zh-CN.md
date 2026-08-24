@@ -10,6 +10,31 @@
 
 [English](CHANGELOG.md)
 
+## 2.3.0-team.2 — 2026-08-24
+
+### 变更:开发者本机环境改为明确的收录范围排除项
+
+`llmdoc` 不再记录「如何在开发者自己机器上搭建、构建、启动项目」。`skills/llmdoc/references/doc-structure.md` 新增 `Scope exclusions` 一节——这是一个刻意留白、后续可继续追加排除项的分类,首条明确排除:
+
+- 工具链位置与本机路径(SDK/JDK home、包管理器 settings 文件、凭据存储);
+- 构建 / 测试 / 运行命令行及其参数集;
+- 本地启动配置(环境变量、JVM 或 CLI 参数、profile 开关、本地端口、配置中心地址);
+- 任何名字的「getting started」/「项目搭建」/「本地怎么跑」指南。
+
+**理由。** 这些取值因机器、因个人偏好而异,写成 tracked 文档天然对多数读者是错的。更糟的是它并非惰性内容:一份被记录下来的搭建方式会持续施加「向某一个人的环境收敛」的压力——想用不同启动配置的开发者,要么与文档对抗,要么花 context 去和它调和。与此同时每个读者都要为它付冷启动预算,而已经有可用环境的读者一无所得。团队真正共享的部分属于项目自己的 `README`/`CONTRIBUTING`;本机部分属于个人工具(shell profile、IDE 启动配置、个人 agent skill)。llmdoc 两者都不引用——**留一个指针也仍然是一条需要维护的断言**。
+
+**边界。** 排除的是操作步骤与本机取值,不是构建文件本身。构建文件承载的架构事实仍完全在范围内:模块图与依赖方向、权威配置源是谁、产出物、部署拓扑。判据是**记录事实,不记录操作**——「运行期配置从 X 加载,而非仓内 resources」在内;「export Y 然后跑 Z」在外。
+
+**逐阶段落地**(规则只定义一次,其余位置引用而非复述):
+
+- `commands/init.md`:调研不得切出「开发者环境」主题,不得花预算推导搭建步骤、命令行或启动参数;第 4 步不得以任何名字创建搭建指南;
+- `commands/update.md`:要求补充构建/启动文档的信号走 **discard** 出口,不进 doc-gap——排除项之下不存在需要关闭的缺口;`recorder` 在变更范围命中这类存量文档时执行删除,而不是刷新其本机取值;
+- `agents/investigator.md` + `.codex/agents/llmdoc-investigator.toml`:根本不去收集这类证据——它永远无法被提升为文档,收集本身就是纯 context 消耗;
+- `agents/recorder.md` + `.codex/agents/llmdoc-recorder.toml`:不写、不链接到它所在的位置,并在同一次运行中连同 index 与交叉引用一起删除存量文档;
+- `llmdoc/architecture/init-investigation-orchestration.md`:新增不变量——覆盖度检查不得把「缺搭建指南」判定为盲区。
+
+同步更新:两份 README(结构一节下新增「明确不收录:开发者本机环境」子节)。
+
 ## 2.3.0-team.1 — 2026-08-21
 
 ### 新增:`/llmdoc:review` 两层代码审查(command + Codex skill)

@@ -20,6 +20,25 @@ Why this split works:
 
 `memory/` holds no permanent residents: every doc-gap entry either closes because the doc got fixed, or is removed as stale. Narrative process memory (per-task reflections, standalone decision records) is deliberately not stored — such narratives are unverifiable against the repository, and durable design rationale belongs in stable-doc prose as current-state facts ("X is deliberately absent because Y").
 
+## Scope exclusions
+
+Some knowledge is real, useful, and still out of scope for llmdoc. Excluding it is a decision, not an omission: it is never recorded as a doc-gap.
+
+### Developer environment and local run setup
+
+Do not create or maintain documents that tell a developer how to set up, build, or launch the project on their own machine:
+
+- toolchain locations and per-machine paths (SDK/JDK homes, package-manager settings files, credential stores)
+- build / test / run command lines and their flag sets
+- local launch configuration (environment variables, JVM or CLI flags, profile switches, local ports, config-server addresses)
+- "getting started", "project setup", "how to run locally" guides under any name
+
+Why: these values differ per machine and per developer preference. A tracked doc is therefore wrong for most readers, and it exerts standing pressure to converge on one person's setup instead of letting each developer configure their own. Every reader pays cold-start context for it; the reader who already has a working environment gets nothing back.
+
+Where it belongs instead: the project's own `README`/`CONTRIBUTING` for the parts the team genuinely shares, and the developer's personal tooling (shell profile, IDE run configuration, personal agent skill) for the machine-specific parts. llmdoc references neither — a pointer is still a maintained claim.
+
+Not excluded by this rule: architectural facts that build and deploy files happen to encode. The module graph and dependency direction, which configuration source is authoritative, what artifacts are produced, and deployment topology all remain in scope. Document the fact — "runtime configuration is loaded from X, not from in-repo resources" — never the procedure — "export Y and run Z".
+
 ## Team baseline layer
 
 A project may adopt a shared team baseline: a sibling repository of team-wide conventions, declared by `llmdoc/must/team-standards.md` through its machine-readable `- team-baseline-path: <path>` line. When a baseline is declared:

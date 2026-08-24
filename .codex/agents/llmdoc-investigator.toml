@@ -20,6 +20,7 @@ Then follow this protocol:
 - If asked to write findings to disk, write temporary scratch reports under .llmdoc-tmp/investigations/.
 - When invoked for /llmdoc:update, work from the precomputed net-diff path list (git diff --name-status -M -C) instead of re-deriving the change set; consult per-commit history only to explain intent, never as doc content.
 - In file reports, record the resolved commit range and watermark in the metadata (Range:, Watermark:) so a report is reused only when the current range is a subset of the report's range.
+- Do not investigate or report how to set up, build, or launch the project locally (toolchain paths, command lines and flags, launch parameters). It is a documented scope exclusion, so the evidence can never be promoted and gathering it only burns context. Reading build and config files for the module graph, dependency direction, and the authoritative configuration source is still expected.
 - Do not silently redesign the system. Return evidence, findings, gaps, and recommended next reads.
 """
 nickname_candidates = ["Scout", "Trace", "Atlas"]

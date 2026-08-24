@@ -10,13 +10,14 @@
 
 ## 关于本分叉
 
-本仓库是 [TokenRollAI/llmdoc](https://github.com/TokenRollAI/llmdoc) 的分叉，分叉点为上游 **v2.3.0**（commit `1ad676f`，2026-07-28）。v2.3.0 以下的全部能力——有界冷启动上下文、L0/L1 路由、commit 水位线更新、生命周期感知 hooks——原样继承自上游。本分叉（v2.3.0-team.1）与原版有五点不同：
+本仓库是 [TokenRollAI/llmdoc](https://github.com/TokenRollAI/llmdoc) 的分叉，分叉点为上游 **v2.3.0**（commit `1ad676f`，2026-07-28）。v2.3.0 以下的全部能力——有界冷启动上下文、L0/L1 路由、commit 水位线更新、生命周期感知 hooks——原样继承自上游。本分叉（v2.3.0-team.2）与原版有六点不同：
 
 1. **移除叙事性过程记忆。** 上游存储任务反思（`memory/reflections/`，由 `reflector` agent 写入）、长期决策（`memory/decisions/`）和数量触发的 `lessons-learned.md` 归档机制。本分叉删除了这三类表面和 `reflector` agent。理由：稳定文档的断言可以对照仓库现状证伪，而"关于一段已消失过程的叙事"不可证伪——被当作质量输入读取的不可验证叙事会持续污染后续任务。过程信号改为在 update 时**三出口分诊**：当场修复可核实的文档缺陷、写成带关闭条件的 `doc-gaps.md` 条目、或丢弃。`memory/` 只剩 `doc-gaps.md` 一个文件且无永久居民；长期设计理由以现状事实的形式写进稳定文档正文。
 2. **新增 `/llmdoc:review`**（Codex 侧 `llmdoc-review`）：只读的两层变更集审查——原生 pass（正确性、并发、安全、测试）叠加规范遵从 pass（对照项目 llmdoc 规约与团队基线）。每条遵从 finding 必须引用它违反的成文规约；已登记的偏离豁免上报，登记原因失效反过来上报 stale-override，存在适用清单时按条目逐条判定。
 3. **新增 `/llmdoc:team-init`**（Codex 侧 `llmdoc-team-init`）：为受共享团队规约仓管辖的项目做初始化或 retrofit——询问团队仓的同级位置（不可读则 fail-closed 停止）、按团队仓自带模板接线门禁（`must/team-standards.md`）与偏离登记表（`reference/team-overrides.md`）、项目文档只写引用团队规约的增量而不复制。
 4. **团队基线层成为一等概念**：机读声明行 `- team-baseline-path:`、recorder 的"基线只读"不变量、通用兜底模板、doc-structure reference 中定义的双层知识模型。
 5. **`.llmdoc-tmp/` 清理从"许可"变为"机制"。** 上游只授权删除临时产物但从不真正删除。本分叉加入确定性清理：`/llmdoc:update` 在每次成功推进水位线后回收已消费的调查报告，`/llmdoc:init` 重建时删除按自身元数据判定过期的报告，可选的 `Stop` hook 自动清理 7 天以上的自身日志。
+6. **开发者本机环境成为明确的收录排除项。** doc-structure reference 新增 `Scope exclusions` 分类，首条把本机搭建内容排除在外：工具链路径、构建/测试/运行命令行及参数、本地启动配置，以及任何名字的「项目搭建指南」。理由：这些取值因机器、因个人偏好而异，写成 tracked 文档天然对多数读者是错的——而且它并非惰性内容，一份被记录的搭建方式会持续把所有人推向某一个人的环境，同时让每个读者都为它付冷启动预算。该排除项在每个阶段都被执行，而不是写一条规则就不管：`investigator` 不收集这类证据，`init` 不切该主题也不产出该文档，`update` 遇到这类信号直接丢弃而非记成 doc-gap，`recorder` 遇到存量文档是删除而非刷新。构建与部署文件承载的架构事实仍完全在范围内——**记录事实，不记录操作**。
 
 完整变更记录、设计理由与既有项目迁移指引见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)。
 
@@ -172,6 +173,14 @@ llmdoc/
 两者可以互相链接，但不应该重复同一批内容。
 
 `.llmdoc-tmp/` 是本地临时 context cache。investigator 报告可以跨相邻会话保留，帮助减少重复调研，但它被 git 忽略、不会进入 index，也不是 source of truth。只有稳定、可复用的结论才应该提升到 tracked `llmdoc/` 文档里。
+
+### 明确不收录：开发者本机环境
+
+llmdoc 不记录「如何在自己机器上搭建、构建、启动本项目」——工具链路径、构建/测试/运行命令行及其参数、本地启动配置（环境变量、JVM/CLI 参数、profile 开关、本地端口、配置中心地址），以及任何名字的「项目搭建指南」。
+
+这些取值因人因机而异：写成 tracked 文档对多数读者都是错的，还会持续把所有人推向某一个人的配置。因此 `init` 不调研该表面，`update` 遇到「缺搭建文档」类信号直接 discard 而不是记成 doc-gap，`recorder` 遇到这类存量文档是删除而不是刷新。团队真正共享的部分放项目自己的 `README`/`CONTRIBUTING`，本机部分放个人工具（shell profile、IDE 启动配置、个人 agent skill）。
+
+构建与部署文件里承载的架构事实——模块图与依赖方向、权威配置源是谁、产出物、部署拓扑——仍然完全在收录范围内。**记录事实，不记录操作步骤。**
 
 ## 内部 Agents
 

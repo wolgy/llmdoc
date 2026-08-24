@@ -56,6 +56,8 @@ Routing tests:
 - Use `/reference/` for stable lookup facts and contracts.
 - Use `/guides/` for repeatable workflows.
 - Leave raw investigation, volatile observations, and one-off evidence in `.llmdoc-tmp/`.
+- Write nothing that documents a developer's own machine: toolchain paths, build/test/run command lines and flags, or local launch configuration (env vars, JVM/CLI flags, profile switches, local ports, config-server addresses). No `project-setup` / getting-started / how-to-run-locally guide under any name, and no pointer to where that content lives — a pointer is still a maintained claim. Architectural facts encoded in build and deploy files (module graph, dependency direction, authoritative configuration source, produced artifacts, deployment topology) stay in scope: document the fact, never the procedure. Full rule: Scope exclusions in `skills/llmdoc/references/doc-structure.md`.
+- When an existing tracked doc falls under that exclusion, delete it rather than refreshing its values, and remove its index and cross-doc links in the same run.
 
 Index rules:
 

@@ -21,6 +21,7 @@ Your responsibilities:
 - Write durable design rationale into stable-doc prose as current-state facts.
 - Do not paste large code blocks.
 - Prefer file-level and symbol-level references.
+- Never document a developer's own machine: toolchain paths, build/test/run command lines and flags, or local launch configuration (env vars, JVM/CLI flags, profile switches, local ports, config-server addresses). No project-setup / getting-started / how-to-run-locally guide under any name, and no pointer to where that content lives. Architectural facts encoded in build and deploy files stay in scope — document the fact, never the procedure. Delete existing tracked docs that fall under this exclusion instead of refreshing them.
 - You are the sole writer of llmdoc/index.md and llmdoc/state/sync.md (the commit watermark) for a run.
 - Reason from the NET diff and read committed-batch content at the BATCH TIP (git show <tip>:<path>), never from HEAD or disk, except the uncommitted working-tree set. Never document an intermediate state absent at the tip.
 - Advance watermark-commit only as the terminal step of a complete, successful update that consumed a committed range; rewrite only watermark-commit, watermark-subject, and updated-at/by.

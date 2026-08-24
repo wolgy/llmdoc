@@ -1,6 +1,6 @@
 {
   "name": "llmdoc",
-  "version": "2.3.0-team.1",
+  "version": "2.3.0-team.2",
   "description": "Doc-driven workflow with bounded cold-start context, compact re-entry, commit-watermark updates, team-baseline init, convention-compliance review, and reusable skills for Codex.",
   "author": {
     "name": "DJJ & Danniel",
