@@ -70,7 +70,7 @@ Recommended template files in this skill:
 
 After changing lifecycle behavior, run `scripts/verify-lifecycle-hooks.sh <project-root>` to verify separated matchers, stable fingerprints, and the absence of cold-start instructions in compact output.
 
-The Codex plugin also ships `hooks/hooks.json`, which uses default plugin hook discovery and `$PLUGIN_ROOT`. Installed plugin hooks require the normal Codex trust review. The bundled hook includes only `SessionStart`; the more opinionated `Stop` behavior remains opt-in.
+The Codex plugin also ships `hooks/hooks.json`, which uses default plugin hook discovery and resolves the plugin directory at runtime (`$CLAUDE_PLUGIN_ROOT` under Claude Code, falling back to `$PLUGIN_ROOT` under Codex). Installed plugin hooks require the normal Codex trust review. The bundled hook includes only `SessionStart`; the more opinionated `Stop` behavior remains opt-in.
 
 ## Security
 

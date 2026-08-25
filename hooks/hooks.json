@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$PLUGIN_ROOT\"/skills/llmdoc/templates/session-start.sh cold",
+            "command": "ROOT=\"${CLAUDE_PLUGIN_ROOT}\"; [ -d \"$ROOT\" ] || ROOT=\"$PLUGIN_ROOT\"; \"$ROOT\"/skills/llmdoc/templates/session-start.sh cold",
             "additionalContextLimit": 1200
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$PLUGIN_ROOT\"/skills/llmdoc/templates/session-start.sh resume",
+            "command": "ROOT=\"${CLAUDE_PLUGIN_ROOT}\"; [ -d \"$ROOT\" ] || ROOT=\"$PLUGIN_ROOT\"; \"$ROOT\"/skills/llmdoc/templates/session-start.sh resume",
             "additionalContextLimit": 1200
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$PLUGIN_ROOT\"/skills/llmdoc/templates/session-start.sh compact",
+            "command": "ROOT=\"${CLAUDE_PLUGIN_ROOT}\"; [ -d \"$ROOT\" ] || ROOT=\"$PLUGIN_ROOT\"; \"$ROOT\"/skills/llmdoc/templates/session-start.sh compact",
             "additionalContextLimit": 1200
           }
         ]

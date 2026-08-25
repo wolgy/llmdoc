@@ -10,6 +10,20 @@
 
 [English](CHANGELOG.md)
 
+## 2.3.0-team.3 — 2026-08-25
+
+### 修复:SessionStart hook 在 Claude Code 下执行失败(`/skills/...: No such file or directory`)
+
+`hooks/hooks.json` 通过 `$PLUGIN_ROOT` 引用插件目录,但该变量只有 Codex 会导出;Claude Code 导出的是 `CLAUDE_PLUGIN_ROOT`。于是变量展开为空字符串,所有 SessionStart hook(startup/clear、resume、compact)都会去执行 `/skills/llmdoc/templates/session-start.sh` 并以非阻塞方式失败——llmdoc 的启动/恢复上下文被静默丢弃,始终未注入。
+
+现在每条 hook 命令在运行时探测插件目录,兼容两个运行时的新老版本:
+
+```sh
+ROOT="${CLAUDE_PLUGIN_ROOT}"; [ -d "$ROOT" ] || ROOT="$PLUGIN_ROOT"; "$ROOT"/skills/llmdoc/templates/session-start.sh <mode>
+```
+
+无论运行时是把 `CLAUDE_PLUGIN_ROOT` 注入为环境变量(当前 Claude Code)、对 `${CLAUDE_PLUGIN_ROOT}` 做字面文本替换(旧版 Claude Code),还是导出 `PLUGIN_ROOT`(Codex),该写法均可正常工作。
+
 ## 2.3.0-team.2 — 2026-08-24
 
 ### 变更:开发者本机环境改为明确的收录范围排除项

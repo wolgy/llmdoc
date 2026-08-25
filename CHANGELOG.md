@@ -11,6 +11,20 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.3.0-team.3 — 2026-08-25
+
+### Fixed: SessionStart hooks failed under Claude Code (`/skills/...: No such file or directory`)
+
+`hooks/hooks.json` referenced the plugin directory as `$PLUGIN_ROOT`, a variable only Codex exports. Claude Code exports `CLAUDE_PLUGIN_ROOT` instead, so the variable expanded to an empty string and every SessionStart hook (startup/clear, resume, compact) tried to execute `/skills/llmdoc/templates/session-start.sh`, failing non-blockingly — llmdoc startup/resume context was silently never injected.
+
+Each hook command now resolves the plugin directory at runtime, compatible with old and new versions of both runtimes:
+
+```sh
+ROOT="${CLAUDE_PLUGIN_ROOT}"; [ -d "$ROOT" ] || ROOT="$PLUGIN_ROOT"; "$ROOT"/skills/llmdoc/templates/session-start.sh <mode>
+```
+
+This works whether the runtime injects `CLAUDE_PLUGIN_ROOT` as an environment variable (current Claude Code), performs literal `${CLAUDE_PLUGIN_ROOT}` string substitution (older Claude Code), or exports `PLUGIN_ROOT` (Codex).
+
 ## 2.3.0-team.2 — 2026-08-24
 
 ### Changed: the developer environment is now an explicit scope exclusion
