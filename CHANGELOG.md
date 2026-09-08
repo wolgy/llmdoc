@@ -11,6 +11,14 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.3.0-team.5 — 2026-09-09
+
+### Changed: every review issue is numbered
+
+`/llmdoc:review` and `llmdoc-review` now assign a report-unique ID to every issue they report: native findings are `N1, N2, …`, compliance findings are `C1, C2, …` (stale-override findings share the `C` sequence), and doc-impact signals handed to `/llmdoc:update` triage are `D1, D2, …`. Checklist rows keep their existing per-item IDs. IDs are assigned in severity order within each section and are valid for that report only — they are not stable across runs.
+
+Purpose: follow-up requests against a review report ("fix C2", "explain N3", "carry D1 into the update") become unambiguous instead of relying on positional references. Both READMEs' review sections document the scheme.
+
 ## 2.3.0-team.4 — 2026-09-08
 
 ### Fixed: `/llmdoc:init` stopped producing `guides/` (over-generalized scope exclusion)

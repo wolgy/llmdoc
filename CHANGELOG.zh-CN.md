@@ -10,6 +10,14 @@
 
 [English](CHANGELOG.md)
 
+## 2.3.0-team.5 — 2026-09-09
+
+### 变更:review 上报的每个问题都有编号
+
+`/llmdoc:review` 与 `llmdoc-review` 现在为上报的每个问题分配报告内唯一 ID:原生 finding 为 `N1, N2, …`,遵从 finding 为 `C1, C2, …`(stale-override 共用 `C` 序列),移交给 `/llmdoc:update` 分诊的文档影响信号为 `D1, D2, …`。清单行沿用既有的条目 ID。ID 在各小节内按严重程度排序分配,仅对当次报告有效——跨 run 不稳定。
+
+目的:针对 review 报告的后续指令("修 C2"、"解释 N3"、"把 D1 带进 update")不再依赖位置指代,消除歧义。两份 README 的 review 小节同步记载了该编号方案。
+
 ## 2.3.0-team.4 — 2026-09-08
 
 ### 修复:`/llmdoc:init` 不再产出 `guides/`(范围排除被过度泛化)

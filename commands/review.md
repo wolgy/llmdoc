@@ -51,10 +51,12 @@ Run in order; later passes reuse earlier evidence:
 
 Open with the verdict summary (and the baseline-not-loaded declaration when applicable), then:
 
-- **Native findings**: severity, `file:line`, what is wrong, why it matters, suggested fix.
-- **Compliance findings**: severity, `file:line`, the violated rule citation, what deviates, suggested fix. Include `stale-override` findings here.
+- **Native findings**: `N1, N2, …` — each with severity, `file:line`, what is wrong, why it matters, suggested fix.
+- **Compliance findings**: `C1, C2, …` — each with severity, `file:line`, the violated rule citation, what deviates, suggested fix. Include `stale-override` findings here; they share the `C` sequence.
 - **Checklist results**: per item ID — pass / fail / not-applicable, with one-line evidence for fail.
-- **Doc impact**: whether to run `/llmdoc:update`, impacted docs, and any doc-defect signals to carry into its triage.
+- **Doc impact**: whether to run `/llmdoc:update`, impacted docs, and doc-defect signals numbered `D1, D2, …` to carry into its triage.
+
+Every finding carries a report-unique ID so follow-up requests ("fix C2", "explain N3") are unambiguous. Number in severity order within each section; IDs are per-report, not stable across runs.
 
 Rank findings by severity within each section. When a section is empty, state that explicitly — an empty compliance section with a loaded baseline is a meaningful result, an empty one with an unloaded baseline is not.
 

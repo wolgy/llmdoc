@@ -136,7 +136,7 @@
 1. **原生 pass** —— 正确性、并发、错误处理、安全、测试，按正常 review 判断力执行
 2. **规范遵从 pass** —— 对照项目 llmdoc 规约，以及 `llmdoc/must/team-standards.md` 声明了团队基线时的团队规约
 
-每条遵从 finding 必须引用它违反的成文规约（文件 + 小节，或规约条目 ID）；给不出引用的属于原生 finding 或个人意见，不得冒充规范遵从。`reference/team-overrides.md` 里登记过的偏离会豁免对应的基线 finding —— 但登记原因已不再成立时会作为 stale-override 上报，未登记的偏离一律算违规。存在适用清单（如 T/A 自检清单）时逐条判定。审查只读不改：发现的文档缺陷作为分诊输入交给 `/llmdoc:update`。
+每条遵从 finding 必须引用它违反的成文规约（文件 + 小节，或规约条目 ID）；给不出引用的属于原生 finding 或个人意见，不得冒充规范遵从。`reference/team-overrides.md` 里登记过的偏离会豁免对应的基线 finding —— 但登记原因已不再成立时会作为 stale-override 上报，未登记的偏离一律算违规。存在适用清单（如 T/A 自检清单）时逐条判定。每个问题都带报告内唯一编号——原生 finding 为 `N1, N2, …`，遵从 finding 为 `C1, C2, …`（stale-override 共用同一序列），文档影响信号为 `D1, D2, …`，清单行沿用各自条目 ID——后续"修 C2"之类的指令因此不再有歧义。审查只读不改：发现的文档缺陷作为分诊输入交给 `/llmdoc:update`。
 
 ## Context 生命周期
 
