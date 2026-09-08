@@ -43,6 +43,7 @@ Then execute this workflow:
    - Prefer multiple focused investigators over one broad pass.
    - On most non-trivial repositories, start with 3-5 focused slices.
    - Split by theme, not by random directories.
+   - Do not slice a developer-environment or local build/run theme, and do not derive setup steps, command lines, or launch parameters — a scope exclusion (see the `llmdoc` skill's `doc-structure.md`). Reading build and config files for the module graph, dependency direction, and the authoritative configuration source stays in scope.
    - Run at least one follow-up pass for gaps, conflicts, and cross-cutting relationships.
    - Treat investigation output as scratch material, not stable project memory.
 
@@ -50,10 +51,13 @@ Then execute this workflow:
    - Create `llmdoc/index.md` as the global doc map.
    - Create `llmdoc/startup.md`.
    - Create a small set of MUST docs.
+   - Include `must/doc-routing.md`, the map from subsystems to their `guides/` and other docs; `llmdoc-review` routes its compliance pass through it.
    - Make the startup pack cold-start-only and keep `index.md` + `startup.md` + `must/` under 24 KiB by default.
    - In a monolith, use the root index as an L0 router and add subsystem indexes instead of listing every leaf document.
    - Create `llmdoc/overview/project-overview.md`.
    - Create focused architecture and reference docs from the strongest investigation slices first.
+   - Do not create a project-setup / getting-started / how-to-run-locally guide, under that or any other name. Machine-local environment and launch configuration is a scope exclusion, not a gap to record.
+   - Create `guides/` docs for the repeatable in-scope workflows the investigation surfaced (one workflow per document). Only machine-local setup/build/run content is excluded, not the `guides/` category.
 
 5. Synchronize `llmdoc/index.md`.
    - Index stable docs directly only when the repository is small; otherwise index subsystem routers that lead to leaf documents.

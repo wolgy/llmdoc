@@ -10,6 +10,24 @@
 
 [English](CHANGELOG.md)
 
+## 2.3.0-team.4 — 2026-09-08
+
+### 修复:`/llmdoc:init` 不再产出 `guides/`(范围排除被过度泛化)
+
+自 2.3.0-team.2 起,`commands/init.md` 中唯一包含 "guide" 一词的句子是开发环境禁令("不得以任何名义创建 project-setup / getting-started / how-to-run-locally 指南"),而 recorder 步骤的产出清单从未正面列出 guides。模型将该禁令过度泛化到整个 `guides/` 类别,导致目录始终为空。`/llmdoc:team-init` 不受影响,因为团队规约会正面要求工作流文档——这正是该缺陷暴露的方式。
+
+两份 init 契约(`commands/init.md`、`skills/llmdoc-init/SKILL.md`)现在明确:guides 是一等产出——每个工作流一篇文档;该排除只移除机器本地的 setup/build/run 内容,绝不移除 `guides/` 类别本身。
+
+### 修复:同一形态的另外三处契约缺口
+
+对所有 command、skill、agent、reference 表面做了同形态审计(有消费方却无正面生产方的工件;可被过度泛化的禁令;command↔skill 平行漂移),发现并修复:
+
+- **`must/doc-routing.md` 没有生产方。** `/llmdoc:review` 的合规检查经由它路由,startup 模板也列出它,但 init 只说"创建少量 MUST 文档"而从未点名。两份 init 契约现在显式创建它,并说明其子系统→文档的路由职能。
+- **Codex 侧 `llmdoc-init` 从未收到 2.3.0-team.2 的范围排除。** Claude 命令拿到了禁令(引发 guides 回归),Codex skill 两者皆无,因此 Codex 侧 init 仍可能产出 getting-started 指南。该排除现已镜像写入其调查与文档生成两个步骤。
+- **`/llmdoc:update` 只说"仅更新受影响文档",从未说创建文档。** 当变更范围引入尚无归属文档的概念或工作流时,"仅更新"会被读成"不新增文件"。两份 update 契约现在定义"受影响"包含为无归属知识创建新稳定文档(含 guides)。
+
+另将 `llmdoc-review` 与 `/llmdoc:review` 的 guide 路由对齐(经由 `must/doc-routing.md` 与 `llmdoc/index.md`)。
+
 ## 2.3.0-team.3 — 2026-08-25
 
 ### 修复:SessionStart hook 在 Claude Code 下执行失败(`/skills/...: No such file or directory`)

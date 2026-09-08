@@ -55,12 +55,14 @@ Why:
    - Create `llmdoc/index.md` as the global documentation map.
    - Create `llmdoc/startup.md`.
    - Create a small set of MUST docs for recurring startup context.
+   - Include `must/doc-routing.md`, the map from subsystems to their `guides/` and other docs: the startup template lists it and `/llmdoc:review` routes its compliance pass through it.
    - Treat the startup pack as a cold-start-only package; context compaction must resume from preserved task state instead of replaying it.
    - Keep `index.md` + `startup.md` + `must/` under 24 KiB by default. For a monolith, make the root index an L0 router and add subsystem indexes rather than listing every leaf document.
    - Ensure `llmdoc/index.md` does not duplicate the ordered startup list in `llmdoc/startup.md`.
    - Ensure `llmdoc/startup.md` does not duplicate the global category catalog from `llmdoc/index.md`.
    - Create `llmdoc/overview/project-overview.md`.
    - Do not create a project-setup / getting-started / how-to-run-locally guide, under that or any other name. Machine-local environment and launch configuration is a scope exclusion, not a gap to record.
+   - Guides remain a first-class output. Create `guides/` docs (one workflow per document, see `doc-structure.md`) for the repeatable in-scope workflows the investigation surfaced. The exclusion above removes only machine-local setup/build/run content — it does not remove the `guides/` category. An init run that leaves `guides/` empty when the investigation surfaced repeatable workflows is incomplete.
    - In the first stable pass, prioritize 2-3 core architecture or reference docs that capture the system's deepest invariants, flows, and contracts. Do not spread the first pass across many shallow documents.
    - Create focused architecture and reference docs based on the investigation reports, then expand into additional smaller docs only after the core docs are deep enough to stand on their own.
    - Treat document length as a quality tradeoff, not a hard limit. If a core doc needs more space to preserve causal flow, invariants, and terminology, keep it cohesive before splitting.

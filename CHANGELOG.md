@@ -11,6 +11,24 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.3.0-team.4 — 2026-09-08
+
+### Fixed: `/llmdoc:init` stopped producing `guides/` (over-generalized scope exclusion)
+
+Since 2.3.0-team.2, the only sentence in `commands/init.md` containing the word "guide" was the developer-environment prohibition ("Do not create a project-setup / getting-started / how-to-run-locally guide, under that or any other name"), and the recorder step never affirmatively listed guides as an output. Models over-generalized the prohibition to the whole `guides/` category and left the directory empty. `/llmdoc:team-init` was unaffected because baseline conventions affirmatively demand workflow docs — which is exactly how the bug surfaced.
+
+Both init contracts (`commands/init.md`, `skills/llmdoc-init/SKILL.md`) now state that guides are a first-class output — one workflow per document — and that the exclusion removes only machine-local setup/build/run content, never the `guides/` category itself.
+
+### Fixed: three more contract gaps of the same shape
+
+An audit of every command, skill, agent, and reference surface for the same failure shape (a consumed artifact with no affirmative producer; an over-generalizable prohibition; command↔skill parity drift) found and fixed:
+
+- **`must/doc-routing.md` had no producer.** `/llmdoc:review` routes its compliance pass through it and the startup template lists it, but init only said "create a small set of MUST docs" without naming it. Both init contracts now create it explicitly, with its subsystem→docs routing function stated.
+- **Codex `llmdoc-init` never received the 2.3.0-team.2 scope exclusion.** The Claude command got the prohibitions (causing the guides regression); the Codex skill got neither, so a Codex-side init could still produce a getting-started guide. The exclusion now appears in both its investigation and doc-generation steps, mirroring the command.
+- **`/llmdoc:update` said "update only the impacted docs" but never said to create docs.** When a range introduces a concept or workflow no existing doc owns, "update only" reads as "do not add files". Both update contracts now define "impacted" to include creating new stable docs (guides included) for unowned knowledge.
+
+Also aligned `llmdoc-review` with `/llmdoc:review` on guide routing (via `must/doc-routing.md` and `llmdoc/index.md`).
+
 ## 2.3.0-team.3 — 2026-08-25
 
 ### Fixed: SessionStart hooks failed under Claude Code (`/skills/...: No such file or directory`)

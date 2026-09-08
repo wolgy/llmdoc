@@ -136,6 +136,7 @@ Self-authored test: a commit is self-authored when its author email (`git log -1
 
 6. Update stable llmdoc with `recorder`.
    - Update only the impacted docs, against the batch-tip state.
+   - "Impacted" includes knowledge with no home yet: create new stable docs — including `guides/` and architecture docs — when the range introduces a concept or workflow no existing doc owns.
    - Remove or correct stable-doc claims that no longer match the current code.
    - Delete tracked docs that fall under a scope exclusion (skill `doc-structure.md`) when the range touches them; do not refresh their machine-local values.
    - Split documents aggressively instead of appending to a large file.
