@@ -25,4 +25,4 @@ The standard `llmdoc-init` workflow remains the base contract; this skill adds t
    - seed `reference/team-overrides.md` only with verified deviations (team rule citation + currently-true reason); suspected ones become `memory/doc-gaps.md` entries
    - follow the baseline's ID-namespace convention for project checklist items
 6. Synchronize `llmdoc/index.md` per the standard init contract.
-7. Summarize what was created or retrofitted, and confirm the gate: the declared baseline path and its readability.
+7. Report exactly one result state (see the `llmdoc` skill's `operating-protocol.md`): `success`, `incomplete` (acceptance failed or a required team file could not be produced), or `failed` (the fail-closed gate stopped the run). Then summarize what was created or retrofitted, and confirm the gate: the declared baseline path and its readability.

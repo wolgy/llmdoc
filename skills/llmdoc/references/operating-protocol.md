@@ -25,6 +25,30 @@ Why:
 
 The cold-start package must stay bounded as the repository grows. Treat `index.md` as a top-level router, not an inventory of every leaf document, and keep `startup.md` plus `must/` small enough to load once without crowding out task work.
 
+## Retrieval routing gate
+
+Apply this gate before the first broad exploration of the session, and again each time the work enters a new subsystem. Pick exactly ONE entry point matching the intent — these are alternatives, not a sequence:
+
+- Concept, contract, term, or "where is X?" → search tracked docs (`grep -ri <term> llmdoc/`).
+- Context for concrete source files in hand → reverse-look them up through the routing map in `must/doc-routing.md` (code-path globs → owning docs).
+- Cold start or unclear scope → `llmdoc/index.md` (then the subsystem index it routes to).
+- Known topic or category → the matching subsystem index or category directory.
+- Documents already identified → read them directly.
+
+Once llmdoc has narrowed the working set, switch to native tools for exact source text, line numbers, test behavior, counts, and git state. Do not keep re-querying docs for facts the repository answers authoritatively.
+
+## Workflow result states
+
+Every explicit llmdoc workflow (`init`, `team-init`, `update`, `review`, `prune`) ends by reporting exactly ONE result state:
+
+- `success`: the workflow completed and its outputs hold.
+- `no_change`: the workflow ran and correctly determined nothing needed doing.
+- `dry_run`: a report-only pass; nothing was modified by design.
+- `incomplete`: the workflow stopped with acknowledged gaps (degraded inputs, unmet acceptance, missing baseline); state what is missing.
+- `failed`: the workflow could not complete; state why.
+
+Never blend states ("mostly done") and never upgrade `incomplete` to `success` by silently narrowing the goal.
+
 ## Re-entry rules
 
 After compact re-entry, trust the compact summary and its `LLMDOC_STATE`. Do not re-read the core skill, `index.md`, `startup.md`, MUST docs, or already-loaded task docs just because context was compacted.

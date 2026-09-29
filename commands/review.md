@@ -49,7 +49,7 @@ Run in order; later passes reuse earlier evidence:
 
 ## Output
 
-Open with the verdict summary (and the baseline-not-loaded declaration when applicable), then:
+Open with the verdict summary and exactly one result state (see the skill's `operating-protocol.md`): `success` (all passes ran on the resolved rule set), `incomplete` (a declared baseline was not loaded or the declaration is malformed — the compliance pass is marked incomplete), or `failed`. Include the baseline-not-loaded declaration when applicable, then:
 
 - **Native findings**: `N1, N2, …` — each with severity, `file:line`, what is wrong, why it matters, suggested fix.
 - **Compliance findings**: `C1, C2, …` — each with severity, `file:line`, the violated rule citation, what deviates, suggested fix. Include `stale-override` findings here; they share the `C` sequence.

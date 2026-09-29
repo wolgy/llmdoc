@@ -41,4 +41,4 @@ The standard init workflow in `commands/init.md` remains the base contract; this
 
 6. Synchronize `llmdoc/index.md` per the standard init contract.
 
-7. Summarize what was created or retrofitted, where the startup docs live, and confirm the gate: the declared baseline path and its current readability.
+7. Report exactly one result state (see the skill's `operating-protocol.md`): `success`, `incomplete` (acceptance failed or a required team file could not be produced), or `failed` (the fail-closed gate stopped the run). Then summarize what was created or retrofitted, where the startup docs live, and confirm the gate: the declared baseline path and its current readability.

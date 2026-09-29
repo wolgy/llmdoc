@@ -20,6 +20,26 @@ Why this split works:
 
 `memory/` holds no permanent residents: every doc-gap entry either closes because the doc got fixed, or is removed as stale. Narrative process memory (per-task reflections, standalone decision records) is deliberately not stored — such narratives are unverifiable against the repository, and durable design rationale belongs in stable-doc prose as current-state facts ("X is deliberately absent because Y").
 
+## Stable knowledge gate
+
+Before writing anything into a tracked doc, apply one test: **is this knowledge expensive to reconstruct from the repository?**
+
+Worth writing — what source code does not explain cheaply:
+
+- decisions and their standing rationale ("X is deliberately absent because Y")
+- constraints and invariants that span modules or repositories
+- ownership boundaries and cross-module contracts
+- the retrieval map itself (which doc owns which subsystem)
+
+Not worth writing — cheaply reconstructable on demand:
+
+- what a function does, restated from its body
+- file listings, symbol inventories, or import graphs a search reproduces in seconds
+- transient implementation notes that the next commit invalidates
+- anything a competent agent would rather re-derive from source than trust second-hand
+
+A doc that fails the gate is maintenance debt: every future update run pays to keep it in sync, and every cold start pays to skip over it. Deleting such a doc is an improvement, not a loss — `/llmdoc:update` and `/llmdoc:prune` both treat cheaply-reconstructable content as removal candidates.
+
 ## Scope exclusions
 
 Some knowledge is real, useful, and still out of scope for llmdoc. Excluding it is a decision, not an omission: it is never recorded as a doc-gap.

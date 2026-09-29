@@ -135,6 +135,7 @@ Self-authored test: a commit is self-authored when its author email (`git log -1
    - Routine `fast` updates with no signals skip this step.
 
 6. Update stable llmdoc with `recorder`.
+   - A path hit creates a review obligation, not a rewrite obligation: verify each impacted doc against the batch-tip state, and when its claims still hold, record it as **verified unchanged** — no prose edit. Never invent prose changes to justify the run; a successful run whose impacted docs all verify unchanged still advances the watermark.
    - Update only the impacted docs, against the batch-tip state.
    - "Impacted" includes knowledge with no home yet: create new stable docs — including `guides/` and architecture docs — when the range introduces a concept or workflow no existing doc owns.
    - Remove or correct stable-doc claims that no longer match the current code.
@@ -158,4 +159,4 @@ Self-authored test: a commit is self-authored when its author email (`git log -1
    - NEVER advance on a `--working-tree-only` run, a failed/partial run, a HEAD-behind-watermark run, or when the safe-to-advance gate fails.
    - After a successful advance, garbage-collect `.llmdoc-tmp/investigations/`: delete every scratch report whose recorded `Range:` tip is an ancestor of the new watermark (`git merge-base --is-ancestor <tip> <new-watermark>`) — its evidence has been consumed. Also delete reports whose recorded revision no longer exists in the repository. Skip GC entirely on runs that did not advance. Git never tracked these files, so deletion is final and safe.
 
-9. Report the mode used, resolved range(s)/batches and commit count, old → new watermark (or why it did not move), any scratch report path, the signal triage outcome (fixed / doc-gap / discarded), the tmp-GC outcome (reports deleted or GC skipped), and the stable docs that changed.
+9. Report exactly one result state (see the skill's `operating-protocol.md`): `success` (a committed range was consumed — docs changed, verified unchanged, or both — and the watermark advanced), `no_change` (already up to date; nothing consumed), `incomplete` (degraded or partial run that must not advance), or `failed`. Then report the mode used, resolved range(s)/batches and commit count, old → new watermark (or why it did not move), the docs verified unchanged, any scratch report path, the signal triage outcome (fixed / doc-gap / discarded), the tmp-GC outcome (reports deleted or GC skipped), and the stable docs that changed.

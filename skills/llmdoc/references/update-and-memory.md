@@ -6,6 +6,8 @@ When project knowledge changes, use `/llmdoc:update`.
 
 Tracked `llmdoc/` docs should describe the current repository. They should be smaller than the source code they describe, or add architectural intent, boundaries, and implementation reasoning that raw source search does not provide quickly.
 
+A change-set hit on a doc creates a **review obligation, not a rewrite obligation**: verify the doc against the batch-tip state, and when its claims still hold, record it as verified unchanged — no prose edit. Never invent prose changes to justify an update run; a run whose impacted docs all verify unchanged is still a successful run and still advances the watermark.
+
 ## Commit watermark
 
 Change detection is commit-based, anchored on a durable, git-tracked watermark: `llmdoc/state/sync.md`, whose one load-bearing field `watermark-commit` is the last source commit already reflected in `llmdoc/`.

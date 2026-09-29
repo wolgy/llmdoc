@@ -10,7 +10,25 @@
 
 [English](CHANGELOG.md)
 
-## 2.3.0-team.6 — 2026-09-29
+## 2.4.0-team.1 — 2026-09-29
+
+2.4.0-team 系列把上游 llmdoc V3 中不依赖 CLI 的概念回灌进本 V2 fork。所有改动停留在提示词/模板/shell 层:不引入 npx 钩子、不引入 TypeScript 运行时、不做 V3 存储格式迁移。
+
+### 变更:变更集命中是复核义务,不是改写义务
+
+`/llmdoc:update` 与 `llmdoc-update` 现在明确 verified-unchanged 语义:受影响文档对照批次末端状态复核后若论断仍成立,记为**已验证无变化**,不做正文改动;所有受影响文档均验证无变化的 run 仍是成功的 run,仍推进水位线。这消除了"每次 update 都得改点什么"的隐性编造压力。共享引用 `update-and-memory.md` 记载同一规则。
+
+### 新增:检索路由门
+
+`operating-protocol.md` 新增按意图的路由门,在会话首次大范围探索前、以及进入每个新子系统时应用——每种意图只选一个入口(术语 → grep 文档;手上有具体文件 → 经 `must/doc-routing.md` 反查;冷启动 → `index.md`;已知主题 → 子系统索引;已定位文档 → 直接读),之后转用原生工具查精确事实。
+
+### 新增:统一工作流结果态
+
+每个显式工作流(init、team-init、update、review 及即将加入的 prune)结束时必须报告 `success / no_change / dry_run / incomplete / failed` 五态之一,定义集中在 `operating-protocol.md`。四个命令契约及其 Codex 同形 skill 在报告步骤接入各自适用的子集;禁止混合态与静默收窄目标。
+
+### 新增:稳定知识门
+
+`doc-structure.md` 新增写入前判据——这条知识从仓库重建是否昂贵?——附明确的值得写/不值得写清单。可廉价重建的内容被定性为维护负债,成为 update 与 prune 的删除候选。
 
 ### 变更:init 先确认版本形态,team 项目移交 team-init
 

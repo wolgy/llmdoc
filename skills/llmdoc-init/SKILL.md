@@ -69,6 +69,6 @@ Then execute this workflow:
    - Keep `memory/doc-gaps.md` as the only file under `llmdoc/memory/`; store no narrative process memory.
    - Do not treat `.llmdoc-tmp/` as part of llmdoc.
 
-7. Summarize what was created and where the startup docs live.
+7. Report exactly one result state (see the `llmdoc` skill's `operating-protocol.md`): `success`, `incomplete` (a required output is missing or acceptance failed — name what is missing), or `failed`. Then summarize what was created and where the startup docs live.
 
 If the repository already contains `llmdoc/`, read `llmdoc/index.md`, `llmdoc/startup.md`, and the listed MUST docs once on cold start before making broader changes. After context compaction, resume from `LLMDOC_STATE` instead of replaying that package.

@@ -11,7 +11,25 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
-## 2.3.0-team.6 — 2026-09-29
+## 2.4.0-team.1 — 2026-09-29
+
+The 2.4.0-team line backports CLI-independent concepts from upstream llmdoc V3 into this V2 fork. Everything stays at the prompt/template/shell layer: no npx hooks, no TypeScript runtime, no V3 storage-format migration.
+
+### Changed: a change-set hit is a review obligation, not a rewrite obligation
+
+`/llmdoc:update` and `llmdoc-update` now state the verified-unchanged semantics explicitly: an impacted doc whose claims still hold against the batch-tip state is recorded as **verified unchanged** with no prose edit, and a run whose impacted docs all verify unchanged is still a successful run that advances the watermark. This removes the implicit pressure to invent prose churn on every update. The shared reference `update-and-memory.md` carries the same rule.
+
+### Added: retrieval routing gate
+
+`operating-protocol.md` gains an intent-based routing gate applied before the first broad exploration and on entering each new subsystem — exactly one entry point per intent (term → grep docs; concrete files → `must/doc-routing.md` reverse lookup; cold start → `index.md`; known topic → subsystem index; identified docs → read directly), then native tools for exact facts.
+
+### Added: unified workflow result states
+
+Every explicit workflow (init, team-init, update, review, and the upcoming prune) now ends by reporting exactly one of `success / no_change / dry_run / incomplete / failed`, defined once in `operating-protocol.md`. All four command contracts and their Codex twins wire the applicable subset into their report steps; blended states and silent goal-narrowing are banned.
+
+### Added: stable knowledge gate
+
+`doc-structure.md` gains a write-time test — is this knowledge expensive to reconstruct from the repository? — with explicit worth-writing / not-worth-writing lists. Cheaply-reconstructable content is named maintenance debt and becomes a removal candidate for update and prune runs.
 
 ### Changed: init confirms the edition first and hands team projects to team-init
 
