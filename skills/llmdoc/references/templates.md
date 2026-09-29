@@ -69,6 +69,28 @@ Machine-managed commit watermark. Seed at init with `watermark-commit=$(git rev-
 - updated-by: /llmdoc:init (seed)
 ```
 
+## `must/doc-routing.md`
+
+The routing map from subsystems to their owning docs. The `Code paths` column is load-bearing: one or more repo-root-relative globs per row, each backtick-quoted, space-separated, `**` allowed. `/llmdoc:update` matches changed file paths against these globs to compute the candidate impacted-doc set, `/llmdoc:review` routes its compliance pass through them, and the SessionStart hook uses them for the drift status line — keep them current when code moves.
+
+```md
+# Doc Routing
+
+## Subsystem Routing
+
+| Subsystem | Code paths | Docs |
+|---|---|---|
+| <subsystem> | `src/<area>/**` | `llmdoc/architecture/<doc>.md`, `llmdoc/guides/<doc>.md` |
+
+## Read Next By Task
+- For <task family>: read <llmdoc docs>.
+
+## Escalation Hints
+- Why a workflow exists → `overview/`, `architecture/`.
+- How to execute a recurring task → `guides/`.
+- Stable filenames, commands, config surfaces → `reference/`.
+```
+
 ## `overview/project-overview.md`
 
 ```md

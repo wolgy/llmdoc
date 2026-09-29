@@ -60,7 +60,7 @@ Why:
    - Create `llmdoc/index.md` as the global documentation map.
    - Create `llmdoc/startup.md`.
    - Create a small set of MUST docs for recurring startup context.
-   - Include `must/doc-routing.md`, the map from subsystems to their `guides/` and other docs: the startup template lists it and `/llmdoc:review` routes its compliance pass through it.
+   - Include `must/doc-routing.md`, the map from subsystems to their `guides/` and other docs: the startup template lists it and `/llmdoc:review` routes its compliance pass through it. Its Subsystem Routing table (template in `templates.md`) must carry repo-root-relative code-path globs per row — `/llmdoc:update` computes candidate impacted docs from these globs, so a row without globs is an incomplete row.
    - Treat the startup pack as a cold-start-only package; context compaction must resume from preserved task state instead of replaying it.
    - Keep `index.md` + `startup.md` + `must/` under 24 KiB by default. For a monolith, make the root index an L0 router and add subsystem indexes rather than listing every leaf document.
    - Ensure `llmdoc/index.md` does not duplicate the ordered startup list in `llmdoc/startup.md`.
@@ -77,4 +77,12 @@ Why:
    - Keep `memory/doc-gaps.md` as the only file under `llmdoc/memory/`; store no narrative process memory.
    - Do not treat `.llmdoc-tmp/` as part of llmdoc.
 
-7. Report exactly one result state (see the skill's `operating-protocol.md`): `success`, `incomplete` (a required output is missing or acceptance failed — name what is missing), or `failed`. Then summarize what was created and where the main startup docs live.
+7. Run the retrieval acceptance check (the context floor) before declaring success.
+   - Build a scratch owner matrix over the major subsystems the investigation surfaced: each subsystem is `documented` (an owning doc exists), `intentionally reconstructable` (deliberately undocumented — cheap to re-derive, per the stable knowledge gate), or `gap`.
+   - For each `documented` subsystem, verify retrieval actually lands: 2-3 natural-language term searches (`grep -ri` over `llmdoc/`) must surface the owning doc among the first hits, and reverse lookup through the `must/doc-routing.md` globs must reach the owning doc from one entry-point file and one leaf file of that subsystem.
+   - A routing glob must not claim unrelated sibling subsystems; narrow it instead of letting one row own everything.
+   - Fix cheap failures in place (add an index entry or routing row, adjust a glob, sharpen a title); record the rest in `memory/doc-gaps.md` with closure criteria.
+   - The owner matrix is scratch under `.llmdoc-tmp/`, never a tracked doc.
+   - Any subsystem left at `gap` without a doc-gaps entry, or any `documented` subsystem that fails both retrieval checks, caps the run's result state at `incomplete`.
+
+8. Report exactly one result state (see the skill's `operating-protocol.md`): `success`, `incomplete` (a required output is missing or acceptance failed — name what is missing), or `failed`. Then summarize what was created and where the main startup docs live.

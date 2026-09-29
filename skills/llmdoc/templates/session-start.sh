@@ -74,6 +74,60 @@ else
   budget_note="The startup pack is within the recommended byte budget."
 fi
 
+# Watermark drift status line. Read-only, fail-open: any missing input degrades to
+# an empty note, never to an error — this hook must not block a session start.
+watermark_drift_note() {
+  command -v git >/dev/null 2>&1 || return 0
+  [ -f "$project_dir/llmdoc/state/sync.md" ] || return 0
+  git -C "$project_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 0
+
+  wm="$(awk -F': ' '/^- watermark-commit:/{print $2}' "$project_dir/llmdoc/state/sync.md" 2>/dev/null | tr -d '[:space:]' || true)"
+  [ -n "$wm" ] || return 0
+
+  if ! git -C "$project_dir" rev-parse --verify --quiet "${wm}^{commit}" >/dev/null 2>&1; then
+    printf 'llmdoc drift: the watermark commit is missing from this clone; run /llmdoc:update to re-baseline.'
+    return 0
+  fi
+  if ! git -C "$project_dir" merge-base --is-ancestor "$wm" HEAD 2>/dev/null; then
+    printf 'llmdoc drift: the watermark is not an ancestor of HEAD (rebase or divergence); run /llmdoc:update to re-baseline.'
+    return 0
+  fi
+
+  behind="$(git -C "$project_dir" rev-list --count "${wm}..HEAD" 2>/dev/null || true)"
+  case "$behind" in ''|*[!0-9]*) return 0 ;; esac
+  if [ "$behind" -eq 0 ]; then
+    printf 'llmdoc drift: none — docs are synced through HEAD.'
+    return 0
+  fi
+
+  changed="$(git -C "$project_dir" diff --name-only "$wm" HEAD -- ':(exclude)llmdoc/**' 2>/dev/null | grep -c . || true)"
+  case "$changed" in ''|*[!0-9]*) changed=0 ;; esac
+  if [ "$changed" -eq 0 ]; then
+    printf 'llmdoc drift: %s doc-only commit(s) behind; the next /llmdoc:update fast-forwards the watermark.' "$behind"
+    return 0
+  fi
+
+  impacted_note=""
+  routing="$project_dir/llmdoc/must/doc-routing.md"
+  if [ -f "$routing" ]; then
+    glob_hits=0
+    globs="$(awk -F'|' '/^\|/{print $3}' "$routing" 2>/dev/null | grep -o '`[^`]*`' | tr -d '`' || true)"
+    while IFS= read -r glob; do
+      [ -n "$glob" ] || continue
+      if [ -n "$(git -C "$project_dir" diff --name-only "$wm" HEAD -- ":(glob)$glob" 2>/dev/null | head -1)" ]; then
+        glob_hits=$((glob_hits + 1))
+      fi
+    done <<DRIFT_GLOBS
+$globs
+DRIFT_GLOBS
+    [ "$glob_hits" -gt 0 ] && impacted_note=" ~${glob_hits} routed code area(s) impacted."
+  fi
+
+  printf 'llmdoc drift: %s commit(s) behind the watermark, %s source file(s) changed.%s Consider /llmdoc:update.' "$behind" "$changed" "$impacted_note"
+}
+
+drift_note="$(watermark_drift_note 2>/dev/null || true)"
+
 case "$session_mode" in
   compact)
     cat <<EOF
@@ -90,7 +144,7 @@ EOF
 {
   "hookSpecificOutput": {
     "hookEventName": "SessionStart",
-    "additionalContext": "LLMDOC_RESUME v1. Current startup-pack-fingerprint=${startup_fingerprint}; startup-pack-bytes=${startup_bytes}. If the resumed summary contains a usable LLMDOC_STATE with the same fingerprint, continue from it without reloading already-loaded docs. If the state is absent, stale, or insufficient, perform the cold-start read once: load the llmdoc skill, then llmdoc/index.md, llmdoc/startup.md, and its listed MUST docs. Read only task-relevant guides and subsystem docs. ${budget_note}"
+    "additionalContext": "LLMDOC_RESUME v1. Current startup-pack-fingerprint=${startup_fingerprint}; startup-pack-bytes=${startup_bytes}. If the resumed summary contains a usable LLMDOC_STATE with the same fingerprint, continue from it without reloading already-loaded docs. If the state is absent, stale, or insufficient, perform the cold-start read once: load the llmdoc skill, then llmdoc/index.md, llmdoc/startup.md, and its listed MUST docs. Read only task-relevant guides and subsystem docs. ${budget_note} ${drift_note}"
   }
 }
 EOF
@@ -100,7 +154,7 @@ EOF
 {
   "hookSpecificOutput": {
     "hookEventName": "SessionStart",
-    "additionalContext": "LLMDOC_COLD_START v1. startup-pack-fingerprint=${startup_fingerprint}; startup-pack-bytes=${startup_bytes}; recommended-max-bytes=${startup_budget}. Load the llmdoc skill once. Read llmdoc/index.md, then llmdoc/startup.md, then the MUST docs listed there. Read only task-relevant guides and subsystem docs. Before non-trivial edits, align with the user. In future compaction summaries preserve a compact LLMDOC_STATE containing this fingerprint, active goal, loaded doc paths, invariants, decisions, changed files, validation status, next action, and unresolved risks; never copy full document bodies into that state. ${budget_note}"
+    "additionalContext": "LLMDOC_COLD_START v1. startup-pack-fingerprint=${startup_fingerprint}; startup-pack-bytes=${startup_bytes}; recommended-max-bytes=${startup_budget}. Load the llmdoc skill once. Read llmdoc/index.md, then llmdoc/startup.md, then the MUST docs listed there. Read only task-relevant guides and subsystem docs. Before non-trivial edits, align with the user. In future compaction summaries preserve a compact LLMDOC_STATE containing this fingerprint, active goal, loaded doc paths, invariants, decisions, changed files, validation status, next action, and unresolved risks; never copy full document bodies into that state. ${budget_note} ${drift_note}"
   }
 }
 EOF

@@ -11,6 +11,20 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.4.0-team.2 — 2026-09-29
+
+### Added: file→doc reverse lookup through routing globs
+
+`must/doc-routing.md` gains a Subsystem Routing table (template added to `templates.md`) whose `Code paths` column carries repo-root-relative globs per row. `/llmdoc:update` now resolves the candidate impacted-doc set deterministically — a row is impacted when `git diff --name-only ... -- ":(glob)<glob>"` is non-empty — then refines by judgment and backfills missing globs in the same run. `/llmdoc:review` resolves touched subsystems through the same globs. Existing trees migrate lazily: globs are added for whichever subsystems the current range touches, never as a bulk pass. This repository's own `doc-routing.md` carries the table.
+
+### Added: init retrieval acceptance — the context floor
+
+Both init contracts gain an acceptance step before declaring success: build a scratch owner matrix (`documented` / `intentionally reconstructable` / `gap`) over the surfaced subsystems; for each documented subsystem, 2-3 natural-language searches must surface the owning doc and routing-glob reverse lookup must reach it from an entry-point file and a leaf file; overly-broad globs are narrowed. Unresolved gaps without a doc-gaps entry, or documented subsystems failing both checks, cap the result state at `incomplete`.
+
+### Added: SessionStart drift status line
+
+`session-start.sh` now appends a read-only, fail-open drift note to cold-start and resume context: how many commits HEAD is past the watermark, how many source files changed, and — when routing globs exist — roughly how many routed code areas are impacted, with a `/llmdoc:update` suggestion. Doc-only drift, missing-watermark, and divergence each get an accurate one-liner instead of silence. No network, no new dependencies; any missing input degrades to an empty note.
+
 ## 2.4.0-team.1 — 2026-09-29
 
 The 2.4.0-team line backports CLI-independent concepts from upstream llmdoc V3 into this V2 fork. Everything stays at the prompt/template/shell layer: no npx hooks, no TypeScript runtime, no V3 storage-format migration.

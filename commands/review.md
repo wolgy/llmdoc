@@ -30,7 +30,7 @@ Read committed-range file content at the range tip (`git show <tip>:<path>`); re
 
 Resolve the applicable rule set before reading the diff in depth:
 
-1. **Project llmdoc**: `must/` rules, `reference/` conventions, `architecture/` invariants, and the `guides/` mapped to the touched subsystems via `must/doc-routing.md` and `llmdoc/index.md`.
+1. **Project llmdoc**: `must/` rules, `reference/` conventions, `architecture/` invariants, and the `guides/` mapped to the touched subsystems via `must/doc-routing.md` and `llmdoc/index.md`. When the routing table carries code-path globs, resolve the touched subsystems deterministically: a routing row applies when any changed path matches one of its globs (`git diff --name-only ... -- ":(glob)<glob>"`).
 2. **Team baseline**. A baseline is declared when `llmdoc/must/team-standards.md` exists AND carries the machine-readable `- team-baseline-path:` line. When declared, read the baseline conventions and checklists relevant to the diff.
    - Baseline declared but unreadable: the review may continue (it is read-only), but the report MUST open with a "team baseline not loaded" declaration, and the compliance pass MUST be marked incomplete. Never reconstruct team rules from memory.
    - `team-standards.md` exists but the declaration line is missing: treat it as a malformed declaration — report it as a doc defect under Doc impact, and mark the compliance pass incomplete the same way.

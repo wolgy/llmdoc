@@ -10,6 +10,20 @@
 
 [English](CHANGELOG.md)
 
+## 2.4.0-team.2 — 2026-09-29
+
+### 新增:经路由 glob 的文件→文档反查
+
+`must/doc-routing.md` 新增 Subsystem Routing 表(模板加入 `templates.md`),其 `Code paths` 列每行携带仓库根相对 glob。`/llmdoc:update` 现在先确定性地解析候选影响文档集——任一 glob 使 `git diff --name-only ... -- ":(glob)<glob>"` 非空即该行受影响——再用判断修正,并在同一 run 内回填缺失的 glob。`/llmdoc:review` 用同一批 glob 解析受影响子系统。存量文档树惰性迁移:本次范围触及哪个子系统就补哪个的 glob,绝不做一次性批量补齐。本仓自己的 `doc-routing.md` 已携带该表。
+
+### 新增:init 检索验收——context floor
+
+两份 init 契约在宣告成功前新增验收步骤:对调查浮现的子系统建 scratch owner 矩阵(`documented` / `intentionally reconstructable` / `gap`);每个 documented 子系统须通过 2–3 个自然语言检索命中归属文档,且经路由 glob 反查能从一个入口文件和一个叶子文件到达该文档;过宽的 glob 须收窄。未解决且无 doc-gaps 条目的 gap,或双检索均失败的 documented 子系统,把结果态封顶为 `incomplete`。
+
+### 新增:SessionStart 漂移状态行
+
+`session-start.sh` 在冷启动与 resume 上下文中追加只读、fail-open 的漂移提示:HEAD 超出水位线多少提交、多少源码文件变更、存在路由 glob 时约多少路由代码区受影响,并建议 `/llmdoc:update`。纯文档漂移、水位线缺失、历史分叉各有准确的一行提示而非沉默。无网络、无新依赖;任何输入缺失都降级为空提示。
+
 ## 2.4.0-team.1 — 2026-09-29
 
 2.4.0-team 系列把上游 llmdoc V3 中不依赖 CLI 的概念回灌进本 V2 fork。所有改动停留在提示词/模板/shell 层:不引入 npx 钩子、不引入 TypeScript 运行时、不做 V3 存储格式迁移。

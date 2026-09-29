@@ -1,5 +1,18 @@
 # Doc Routing
 
+## Subsystem Routing
+
+| Subsystem | Code paths | Docs |
+|---|---|---|
+| init & team-init workflows | `commands/init.md` `commands/team-init.md` `skills/llmdoc-init/**` `skills/llmdoc-team-init/**` | `llmdoc/architecture/init-investigation-orchestration.md`, `llmdoc/guides/updating-init-investigation-depth.md` |
+| update workflow | `commands/update.md` `skills/llmdoc-update/**` | `llmdoc/architecture/update-orchestration.md`, `llmdoc/guides/updating-update-workflow.md` |
+| review workflow | `commands/review.md` `skills/llmdoc-review/**` | `llmdoc/reference/repo-surfaces.md` |
+| prune workflow | `commands/prune.md` `skills/llmdoc-prune/**` | `llmdoc/reference/repo-surfaces.md` |
+| lifecycle & hooks | `hooks/**` `skills/llmdoc/templates/**` `skills/llmdoc/references/codex-cli-hooks.md` | `llmdoc/architecture/context-lifecycle.md`, `llmdoc/guides/updating-lifecycle-hooks.md` |
+| shared skill core | `skills/llmdoc/SKILL.md` `skills/llmdoc/references/*.md` | `llmdoc/reference/repo-surfaces.md`, `llmdoc/overview/project-overview.md` |
+| internal agents | `agents/**` | `llmdoc/reference/repo-surfaces.md` |
+| public surface & manifests | `README*.md` `.claude-plugin/**` | `llmdoc/overview/project-overview.md`, `llmdoc/reference/repo-surfaces.md` |
+
 ## Read Next By Task
 - For `/llmdoc:init` changes: read `llmdoc/architecture/init-investigation-orchestration.md` and `llmdoc/guides/updating-init-investigation-depth.md`.
 - For `/llmdoc:team-init` changes: read `commands/team-init.md` and keep `skills/llmdoc-team-init/SKILL.md` mirrored; the base init contract stays in `commands/init.md`.

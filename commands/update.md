@@ -135,6 +135,7 @@ Self-authored test: a commit is self-authored when its author email (`git log -1
    - Routine `fast` updates with no signals skip this step.
 
 6. Update stable llmdoc with `recorder`.
+   - Resolve the candidate impacted-doc set deterministically first: for each row of the Subsystem Routing table in `must/doc-routing.md`, the row is impacted when `git diff --name-only "$RANGE_BASE" "$H" -- ":(glob)<glob>"` is non-empty for any of its globs (union the working-tree path set the same way). Then refine by judgment: drop false positives, add docs the globs missed — and backfill the missing or wrong globs in the same run so the next run's candidate set is right. A routing table without globs yet is migrated lazily: add globs for the subsystems this range touches, never as a separate bulk pass.
    - A path hit creates a review obligation, not a rewrite obligation: verify each impacted doc against the batch-tip state, and when its claims still hold, record it as **verified unchanged** — no prose edit. Never invent prose changes to justify the run; a successful run whose impacted docs all verify unchanged still advances the watermark.
    - Update only the impacted docs, against the batch-tip state.
    - "Impacted" includes knowledge with no home yet: create new stable docs — including `guides/` and architecture docs — when the range introduces a concept or workflow no existing doc owns.
