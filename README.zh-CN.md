@@ -5,8 +5,8 @@
 `llmdoc` 是一个同时面向 Claude Code 和 Codex 的文档驱动工作流。
 
 - Core skill: `llmdoc`
-- Claude Code commands: `/llmdoc:init`、`/llmdoc:team-init`、`/llmdoc:update`、`/llmdoc:review`
-- Codex helper skills: `llmdoc-init`、`llmdoc-team-init`、`llmdoc-update`、`llmdoc-review`
+- Claude Code commands: `/llmdoc:init`、`/llmdoc:team-init`、`/llmdoc:update`、`/llmdoc:review`、`/llmdoc:prune`
+- Codex helper skills: `llmdoc-init`、`llmdoc-team-init`、`llmdoc-update`、`llmdoc-review`、`llmdoc-prune`
 
 ## 关于本分叉
 
@@ -48,8 +48,8 @@
 ## 公开接口
 
 - Core skill: `llmdoc`
-- Claude Code commands: `/llmdoc:init`、`/llmdoc:team-init`、`/llmdoc:update`、`/llmdoc:review`
-- Codex helper skills: `llmdoc-init`、`llmdoc-team-init`、`llmdoc-update`、`llmdoc-review`
+- Claude Code commands: `/llmdoc:init`、`/llmdoc:team-init`、`/llmdoc:update`、`/llmdoc:review`、`/llmdoc:prune`
+- Codex helper skills: `llmdoc-init`、`llmdoc-team-init`、`llmdoc-update`、`llmdoc-review`、`llmdoc-prune`
 - Claude Code plugin 支持：`.claude-plugin/`
 - Codex CLI plugin 支持：已提供 `.codex-plugin/plugin.json` 和 `.agents/plugins/marketplace.json`
 - Codex CLI subagents 支持：已提供 `.codex/agents/*.toml`
@@ -137,6 +137,15 @@
 2. **规范遵从 pass** —— 对照项目 llmdoc 规约，以及 `llmdoc/must/team-standards.md` 声明了团队基线时的团队规约
 
 每条遵从 finding 必须引用它违反的成文规约（文件 + 小节，或规约条目 ID）；给不出引用的属于原生 finding 或个人意见，不得冒充规范遵从。`reference/team-overrides.md` 里登记过的偏离会豁免对应的基线 finding —— 但登记原因已不再成立时会作为 stale-override 上报，未登记的偏离一律算违规。存在适用清单（如 T/A 自检清单）时逐条判定。每个问题都带报告内唯一编号——原生 finding 为 `N1, N2, …`，遵从 finding 为 `C1, C2, …`（stale-override 共用同一序列），文档影响信号为 `D1, D2, …`，清单行沿用各自条目 ID——后续"修 C2"之类的指令因此不再有歧义。审查只读不改：发现的文档缺陷作为分诊输入交给 `/llmdoc:update`。
+
+### `/llmdoc:prune`
+
+当被跟踪的 `llmdoc/` 积累了重量——文档互相重叠、碎片化、内容过不了稳定知识门、启动包逼近字节预算——用 `/llmdoc:prune` 做收敛。
+
+在 Claude Code 里，它是 command。
+在 Codex 里，用 helper skill `llmdoc-prune` 走等价工作流。
+
+prune 报告优先：默认运行不改任何东西，以 `dry_run` 结束，列出重复、碎片、可廉价重建内容、范围排除违规、孤儿文档、失效路由行、启动包预算状态与过期 doc-gaps。只有带 `--apply` 或确认报告后才执行削减。执行时强制移动卫生——每次合并、改名、删除都同步改写全部引用,包括 `must/doc-routing.md` 的行与 glob——且绝不触碰水位线、`.llmdoc-tmp/` 和团队基线文件。
 
 ## Context 生命周期
 

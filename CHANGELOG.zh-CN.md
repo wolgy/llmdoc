@@ -10,6 +10,14 @@
 
 [English](CHANGELOG.md)
 
+## 2.4.0-team.3 — 2026-09-29
+
+### 新增:`/llmdoc:prune` —— 报告优先的收敛工作流(Codex 侧 `llmdoc-prune`)
+
+新的命令/skill 同形对,用于削减累积的文档重量。默认运行是只读报告,以 `dry_run` 结束:重复与重叠(注明保留方与合并方向)、碎片文档、过不了稳定知识门的内容、范围排除违规、从 index/startup/路由表均不可达的孤儿文档、失效路由行、启动包预算状态、过期 doc-gaps。执行需要 `--apply` 或明确确认,只执行确认过的动作清单,并强制移动卫生:每次合并、改名、删除都同步改写全部引用(含路由表的行与 glob)——悬空引用即失败的 prune。
+
+边界:`.llmdoc-tmp/` 的 GC 归 update/init;`llmdoc/state/sync.md` 永不作为目标、水位线永不移动(下次 update 经 loop-breaker 快进纯文档提交);团队基线、`must/team-standards.md`、`reference/team-overrides.md` 永不作为删除候选——可疑的 override 行只上报给 review/update 跟进。两份 README 已记载该工作流;`repo-surfaces.md` 与 `doc-routing.md` 已接入路由。
+
 ## 2.4.0-team.2 — 2026-09-29
 
 ### 新增:经路由 glob 的文件→文档反查

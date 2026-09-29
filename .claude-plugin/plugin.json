@@ -1,7 +1,7 @@
 {
   "name": "llmdoc",
   "description": "llmdoc plugin with bounded cold-start context, routed docs, init, team-init, commit-watermark updates, convention-compliance review, and use",
-  "version": "2.4.0-team.2",
+  "version": "2.4.0-team.3",
   "author": {
     "name": "DJJ & Danniel"
   }

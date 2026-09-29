@@ -8,8 +8,9 @@
 - `commands/team-init.md`: Contract for initializing or retrofitting llmdoc under a shared team baseline; asks the user for the baseline's sibling location (fail-closed, no guessing) and layers team wiring on top of the standard init contract.
 - `commands/update.md`: Contract for selecting an update mode and keeping tracked stable docs current.
 - `commands/review.md`: Contract for the two-layer change-set review — native pass plus rule-cited llmdoc/team-convention compliance pass; read-only.
+- `commands/prune.md`: Contract for the report-first convergence pass — duplicates, fragments, reconstructable content, orphans, dead routing rows, startup budget; applies only with `--apply` or explicit confirmation.
 - `skills/llmdoc/SKILL.md`: Core operating skill for llmdoc projects.
-- `skills/llmdoc-init/SKILL.md`, `skills/llmdoc-team-init/SKILL.md`, `skills/llmdoc-update/SKILL.md`, and `skills/llmdoc-review/SKILL.md`: Codex-native helper entry skills that mirror `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, and `/llmdoc:review`.
+- `skills/llmdoc-init/SKILL.md`, `skills/llmdoc-team-init/SKILL.md`, `skills/llmdoc-update/SKILL.md`, `skills/llmdoc-review/SKILL.md`, and `skills/llmdoc-prune/SKILL.md`: Codex-native helper entry skills that mirror `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, `/llmdoc:review`, and `/llmdoc:prune`.
 - `hooks/hooks.json`: Bundled plugin hook surface for lifecycle-aware Codex `SessionStart`.
 - `skills/llmdoc/templates/session-start.sh`: Emits cold-start, resume, and compact-reentry startup guidance plus startup-pack fingerprint and byte-budget signals.
 - `skills/llmdoc/templates/codex-hooks.json`, `skills/llmdoc/templates/compact-prompt.md`, and `skills/llmdoc/templates/stop.sh`: Installable lifecycle templates; compact-prompt and `Stop` remain opt-in.

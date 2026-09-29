@@ -11,6 +11,14 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.4.0-team.3 — 2026-09-29
+
+### Added: `/llmdoc:prune` — report-first convergence (`llmdoc-prune` in Codex)
+
+New command/skill pair for reducing accumulated documentation weight. The default run is a read-only report ending in `dry_run`: duplicates and overlaps (with survivor and merge direction), fragments, content failing the stable knowledge gate, scope-exclusion violations, orphans unreachable from index/startup/routing, dead routing rows, the startup-pack budget status, and stale doc-gaps. Applying requires `--apply` or explicit confirmation, executes only the confirmed action list, and enforces move hygiene: every merge, rename, or deletion rewrites all references including routing rows and globs — a dangling reference is a failed prune.
+
+Boundaries: `.llmdoc-tmp/` GC stays with update/init; `llmdoc/state/sync.md` is never a target and the watermark never moves (the next update fast-forwards the doc-only commit); the team baseline, `must/team-standards.md`, and `reference/team-overrides.md` are never deletion candidates — suspicious override rows are reported for review/update to pursue. Both READMEs document the workflow; `repo-surfaces.md` and `doc-routing.md` route it.
+
 ## 2.4.0-team.2 — 2026-09-29
 
 ### Added: file→doc reverse lookup through routing globs

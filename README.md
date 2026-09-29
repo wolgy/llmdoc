@@ -48,8 +48,8 @@ This refactor keeps the public interface small and moves the rest into one reusa
 ## Public Surface
 
 - Core skill: `llmdoc`
-- Claude Code commands: `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, `/llmdoc:review`
-- Codex helper skills: `llmdoc-init`, `llmdoc-team-init`, `llmdoc-update`, `llmdoc-review`
+- Claude Code commands: `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, `/llmdoc:review`, `/llmdoc:prune`
+- Codex helper skills: `llmdoc-init`, `llmdoc-team-init`, `llmdoc-update`, `llmdoc-review`, `llmdoc-prune`
 - Claude Code plugin support: `.claude-plugin/`
 - Codex CLI plugin support: `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`
 - Codex CLI subagents: `.codex/agents/*.toml`
@@ -137,6 +137,15 @@ The review runs two layers on top of the resolved diff (uncommitted work by defa
 2. a **compliance pass** — the diff checked against project llmdoc conventions and, when `llmdoc/must/team-standards.md` declares one, the team baseline
 
 Every compliance finding must cite the written rule it violates (file + section, or a rule ID); a finding without a citation is native or an opinion, never compliance. Deviations registered in `reference/team-overrides.md` suppress the corresponding baseline findings — but a registered reason that no longer holds is itself reported as a stale override, and an unregistered deviation is always a violation. When applicable checklists exist, their items are evaluated one by one. Every issue carries a report-unique number — `N1, N2, …` for native findings, `C1, C2, …` for compliance findings (stale-overrides share the sequence), `D1, D2, …` for doc-impact signals, while checklist rows keep their item IDs — so a follow-up like "fix C2" is unambiguous. The review is read-only: doc defects it surfaces become triage input for `/llmdoc:update`.
+
+### `/llmdoc:prune`
+
+Use `/llmdoc:prune` when tracked `llmdoc/` has accumulated weight: overlapping docs, fragments, content that fails the stable knowledge gate, or a startup pack pushing its byte budget.
+
+In Claude Code, this is a command.
+In Codex, use the helper skill `llmdoc-prune` for the equivalent workflow.
+
+Prune is report-first: the default run modifies nothing and ends in `dry_run`, listing duplicates, fragments, reconstructable content, scope-exclusion violations, orphans, dead routing rows, the startup-budget status, and stale doc-gaps. Apply the reduction only with `--apply` or after confirming the report. Applying enforces move hygiene — every merge, rename, or deletion rewrites all references, including the `must/doc-routing.md` rows and globs — and never touches the watermark, `.llmdoc-tmp/`, or the team-baseline files.
 
 ## Context Lifecycle
 
