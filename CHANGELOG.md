@@ -11,6 +11,12 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.4.0-team.4 — 2026-09-29
+
+### Fixed: lazy glob migration skipped legacy routing docs (found by dogfood test)
+
+A real-project test run of `/llmdoc:update` (oc-app, whose `doc-routing.md` is a legacy free-form task→doc-chain table with no Code paths column) updated the routing rows but skipped the glob backfill entirely: with no table structure to fill, the model treated the migration as inapplicable. Both update contracts now state the migration is lazy but ACTIVE — when the Subsystem Routing table does not exist, create it (template in `templates.md`) and add rows with globs for the subsystems the range touches; touching a subsystem is what creates its row. Bulk-migrating untouched subsystems remains banned.
+
 ## 2.4.0-team.3 — 2026-09-29
 
 ### Added: `/llmdoc:prune` — report-first convergence (`llmdoc-prune` in Codex)

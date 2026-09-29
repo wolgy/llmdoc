@@ -10,6 +10,12 @@
 
 [English](CHANGELOG.md)
 
+## 2.4.0-team.4 — 2026-09-29
+
+### 修复:惰性 glob 迁移在遗留格式路由文档上被跳过(dogfood 测试发现)
+
+在真实项目上测试 `/llmdoc:update`(oc-app,其 `doc-routing.md` 是遗留的"任务→文档链"自由格式表,没有 Code paths 列)时,run 更新了路由行内容却完全跳过了 glob 回填:没有表结构可填,模型就把迁移当作不适用。两份 update 契约现在明确迁移是惰性但**主动**的——Subsystem Routing 表不存在时就创建它(模板见 `templates.md`),并为本范围触及的子系统添加带 glob 的行;触及子系统本身就是建行的时机。批量迁移未触及的子系统仍被禁止。
+
 ## 2.4.0-team.3 — 2026-09-29
 
 ### 新增:`/llmdoc:prune` —— 报告优先的收敛工作流(Codex 侧 `llmdoc-prune`)
