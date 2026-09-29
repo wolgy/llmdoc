@@ -10,6 +10,16 @@
 
 [English](CHANGELOG.md)
 
+## 2.3.0-team.6 — 2026-09-29
+
+### 变更:init 先确认版本形态,team 项目移交 team-init
+
+`/llmdoc:init` 与 `llmdoc-init` 现在在动手之前先做一次强制的版本形态确认:询问用户该项目是受共享团队基线仓库管辖(team 版)还是独立项目。选择 team 版则 init 立即停止且不做任何改动,移交给 `/llmdoc:team-init` / `llmdoc-team-init`——后者在同一基础契约之上叠加团队接线。
+
+由于 team-init 的"初始化或改造"步骤会回跳进完整的 init 流程,回跳进入的 run 会跳过该提问——两份 team-init 契约现已明确写出这一点,双向闭合防止循环。init 其余步骤相应重新编号。
+
+目的:team 项目若经普通 init 引导,会静默缺失 fail-closed 基线门禁、`must/team-standards.md` 与偏差登记表;事后改造的代价高于开头多问一个问题。
+
 ## 2.3.0-team.5 — 2026-09-09
 
 ### 变更:review 上报的每个问题都有编号

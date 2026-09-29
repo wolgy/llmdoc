@@ -31,7 +31,7 @@ The standard init workflow in `commands/init.md` remains the base contract; this
    - `llmdoc/startup.md`: the gate check is step 0, and `must/team-standards.md` comes first in the reading order.
 
 5. Initialize or retrofit the rest.
-   - No `llmdoc/` yet → run the full `/llmdoc:init` workflow (skeleton, watermark seed, multi-investigator passes, stable docs, index sync) with the team additions below.
+   - No `llmdoc/` yet → run the full `/llmdoc:init` workflow (skeleton, watermark seed, multi-investigator passes, stable docs, index sync) with the team additions below, skipping its edition-confirmation step — entering from this command already answers it.
    - `llmdoc/` already exists → retrofit only: add the team files, update `startup.md`, and reconcile existing docs against the delta principle; do not regenerate docs that are already correct.
    - Team additions to the base workflow:
      - Investigators read the baseline `index.md` and the stack-relevant conventions BEFORE investigating code, and every investigator prompt carries that context — otherwise deviations get documented as house style instead of being recognized as deviations.

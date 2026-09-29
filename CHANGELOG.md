@@ -11,6 +11,16 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.3.0-team.6 — 2026-09-29
+
+### Changed: init confirms the edition first and hands team projects to team-init
+
+`/llmdoc:init` and `llmdoc-init` now open with a mandatory edition confirmation before touching anything: the user is asked whether the project is governed by a shared team baseline repository (team edition) or stands alone. Choosing the team edition stops init with no changes made and hands the run to `/llmdoc:team-init` / `llmdoc-team-init`, which layers team wiring on top of the same base contract.
+
+Because team-init's initialize-or-retrofit step re-enters the full init workflow, a re-entered run skips the question — both team-init contracts now state this explicitly, closing the loop in both directions. Remaining init steps are renumbered accordingly.
+
+Purpose: a team project bootstrapped via plain init silently misses the fail-closed baseline gate, `must/team-standards.md`, and the override registry; the retrofit afterwards costs more than asking one question up front.
+
 ## 2.3.0-team.5 — 2026-09-09
 
 ### Changed: every review issue is numbered

@@ -22,11 +22,16 @@ Before broad exploration, follow the `llmdoc` operating model:
 
 Then execute this workflow:
 
-1. Inspect the project root.
+1. Confirm the edition (standalone vs team) before touching anything.
+   - Ask the user whether this project is governed by a shared team baseline repository (a repo of team-wide conventions, e.g. `hmbird-llmdoc`) — the team edition — or stands alone.
+   - Team edition → STOP this skill without making changes and run the `llmdoc-team-init` workflow instead; it layers the team wiring on top of this base contract.
+   - Skip this question when the current run was entered FROM `llmdoc-team-init` (its init/retrofit step re-enters this workflow); the answer is already decided, and asking again would loop.
+
+2. Inspect the project root.
    - Read top-level manifests and README files.
    - Avoid dependency and build directories.
 
-2. Create or repair the llmdoc skeleton.
+3. Create or repair the llmdoc skeleton.
    - Ensure these paths exist:
      - `llmdoc/startup.md`
      - `llmdoc/must/`
@@ -39,7 +44,7 @@ Then execute this workflow:
      - `.llmdoc-tmp/investigations/`
    - Seed the commit watermark in `llmdoc/state/sync.md` (template in `skills/llmdoc/references/templates.md`): set `watermark-commit` to `$(git rev-parse HEAD)`, so the first `llmdoc-update` has a valid anchor. Skip this in a non-git project. `llmdoc/state/sync.md` is machine-managed state, not knowledge: never index it or add it to `startup.md`/`must/`.
    - When re-bootstrapping an existing tree, delete scratch reports under `.llmdoc-tmp/investigations/` that are stale by their own metadata (recorded revision missing, or reuse conditions no longer met).
-3. Run investigation.
+4. Run investigation.
    - Prefer multiple focused investigators over one broad pass.
    - On most non-trivial repositories, start with 3-5 focused slices.
    - Split by theme, not by random directories.
@@ -47,7 +52,7 @@ Then execute this workflow:
    - Run at least one follow-up pass for gaps, conflicts, and cross-cutting relationships.
    - Treat investigation output as scratch material, not stable project memory.
 
-4. Generate the initial stable docs.
+5. Generate the initial stable docs.
    - Create `llmdoc/index.md` as the global doc map.
    - Create `llmdoc/startup.md`.
    - Create a small set of MUST docs.
@@ -59,11 +64,11 @@ Then execute this workflow:
    - Do not create a project-setup / getting-started / how-to-run-locally guide, under that or any other name. Machine-local environment and launch configuration is a scope exclusion, not a gap to record.
    - Create `guides/` docs for the repeatable in-scope workflows the investigation surfaced (one workflow per document). Only machine-local setup/build/run content is excluded, not the `guides/` category.
 
-5. Synchronize `llmdoc/index.md`.
+6. Synchronize `llmdoc/index.md`.
    - Index stable docs directly only when the repository is small; otherwise index subsystem routers that lead to leaf documents.
    - Keep `memory/doc-gaps.md` as the only file under `llmdoc/memory/`; store no narrative process memory.
    - Do not treat `.llmdoc-tmp/` as part of llmdoc.
 
-6. Summarize what was created and where the startup docs live.
+7. Summarize what was created and where the startup docs live.
 
 If the repository already contains `llmdoc/`, read `llmdoc/index.md`, `llmdoc/startup.md`, and the listed MUST docs once on cold start before making broader changes. After context compaction, resume from `LLMDOC_STATE` instead of replaying that package.

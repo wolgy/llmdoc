@@ -16,11 +16,16 @@ Why:
 
 ## Actions
 
-1. Inspect the project root.
+1. Confirm the edition (standalone vs team) before touching anything.
+   - Ask the user whether this project is governed by a shared team baseline repository (a repo of team-wide conventions, e.g. `hmbird-llmdoc`) — the team edition — or stands alone.
+   - Team edition → STOP this command without making changes and run the `/llmdoc:team-init` workflow (`commands/team-init.md`) instead; it layers the team wiring on top of this base contract.
+   - Skip this question when the current run was entered FROM `/llmdoc:team-init` (its init/retrofit step re-enters this workflow); the answer is already decided, and asking again would loop.
+
+2. Inspect the project root.
    - Read top-level manifests and README files.
    - Avoid dependency and build directories.
 
-2. Create or repair the llmdoc skeleton.
+3. Create or repair the llmdoc skeleton.
    - Ensure these directories exist:
      - `llmdoc/startup.md`
      - `llmdoc/must/`
@@ -33,7 +38,7 @@ Why:
      - `.llmdoc-tmp/investigations/`
    - Seed the commit watermark in `llmdoc/state/sync.md` (template in `skills/llmdoc/references/templates.md`): set `watermark-commit` to `$(git rev-parse HEAD)`, so the first `/llmdoc:update` has a valid anchor. Skip this in a non-git project. `llmdoc/state/sync.md` is machine-managed state, not knowledge: never index it or add it to `startup.md`/`must/`.
    - When re-bootstrapping an existing tree, delete scratch reports under `.llmdoc-tmp/investigations/` that are stale by their own metadata (recorded revision missing from the repository, or reuse conditions no longer met). Git never tracked them; deletion is final and safe.
-3. Run investigation.
+4. Run investigation.
    - Use `investigator` for evidence gathering.
    - Default to multiple focused investigators instead of one broad investigator pass.
    - On most non-trivial repositories, start with 3-5 parallel investigators.
@@ -48,7 +53,7 @@ Why:
    - Before handing off to `recorder`, consolidate what was covered, what was intentionally skipped, and what remains uncertain. Missing evidence should become an explicit gap, not a silent omission.
    - Treat these reports as scratch artifacts for bootstrapping, not stable project memory.
 
-4. Generate the initial stable docs with `recorder`.
+5. Generate the initial stable docs with `recorder`.
    - `recorder` should directly read the relevant raw investigation reports under `.llmdoc-tmp/investigations/` before writing stable docs. Do not rely only on second-hand summaries from the coordinating assistant.
    - Synthesize across all investigation reports, not just the first one that looks complete.
    - Treat uncovered major areas as documentation gaps to record, not as proof that those areas do not matter.
@@ -67,9 +72,9 @@ Why:
    - Create focused architecture and reference docs based on the investigation reports, then expand into additional smaller docs only after the core docs are deep enough to stand on their own.
    - Treat document length as a quality tradeoff, not a hard limit. If a core doc needs more space to preserve causal flow, invariants, and terminology, keep it cohesive before splitting.
 
-5. Synchronize `llmdoc/index.md`.
+6. Synchronize `llmdoc/index.md`.
    - In a small repository, index stable docs directly. In a monolith, index subsystem routers and let those indexes route to leaf documents.
    - Keep `memory/doc-gaps.md` as the only file under `llmdoc/memory/`; store no narrative process memory.
    - Do not treat `.llmdoc-tmp/` as part of llmdoc.
 
-6. Summarize what was created and where the main startup docs live.
+7. Summarize what was created and where the main startup docs live.

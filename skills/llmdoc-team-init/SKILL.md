@@ -19,7 +19,7 @@ The standard `llmdoc-init` workflow remains the base contract; this skill adds t
    - `llmdoc/must/team-standards.md` from the baseline's new-project template, adjusted to this project's name, carrying the machine-readable line `- team-baseline-path: <sibling path>`, the fail-closed gate wording, the team must-read list, and the team↔project mapping table
    - `llmdoc/reference/team-overrides.md` from the baseline's override template (an unregistered deviation is a violation)
    - `llmdoc/startup.md` with the gate as step 0 and `must/team-standards.md` first in the reading order
-5. Initialize or retrofit the rest. No `llmdoc/` yet → run the full `llmdoc-init` workflow with the team additions; existing `llmdoc/` → retrofit only (add team files, update startup, reconcile against the delta principle). Team additions:
+5. Initialize or retrofit the rest. No `llmdoc/` yet → run the full `llmdoc-init` workflow with the team additions, skipping its edition-confirmation step (entering from this skill already answers it); existing `llmdoc/` → retrofit only (add team files, update startup, reconcile against the delta principle). Team additions:
    - investigators read the baseline index and stack-relevant conventions BEFORE code, and every investigator prompt carries that context
    - project docs hold only project-specific deltas; reference team rules by relative path, never copy them
    - seed `reference/team-overrides.md` only with verified deviations (team rule citation + currently-true reason); suspected ones become `memory/doc-gaps.md` entries
