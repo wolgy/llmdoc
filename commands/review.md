@@ -1,6 +1,6 @@
 ---
 description: "Review a change set with the native code-quality pass plus an llmdoc/team-convention compliance pass, producing rule-cited findings."
-argument-hint: "[--against REF] [--range A..B ...] [--commits SHA,SHA ...] [--staged] [--working-tree]"
+argument-hint: "[--against REF] [--range A..B ...] [--commits SHA,SHA ...] [--staged] [--working-tree] [--brief]"
 ---
 
 # /llmdoc:review
@@ -23,6 +23,7 @@ Default scope: uncommitted work — `git diff --name-status -M -C -z HEAD` plus 
 - `--against REF`: review the branch — diff `$(git merge-base REF HEAD)..HEAD` so upstream commits are excluded, folding in the working tree.
 - `--range A..B` (repeatable) / `--commits SHA,…`: explicit ranges, parsed exactly like `/llmdoc:update` (rename/copy records carry two path tokens; reject merge commits in `--commits`).
 - `--staged` / `--working-tree`: restrict to the staged set or the full working tree.
+- `--brief`: opt into the compact report — one line per finding (ID, severity, `file:line`, what, fix). Without this flag the full Finding Detail Contract below applies.
 
 Read committed-range file content at the range tip (`git show <tip>:<path>`); read working-tree files from disk. In a non-git project, review the files the user names.
 
@@ -51,12 +52,24 @@ Run in order; later passes reuse earlier evidence:
 
 Open with the verdict summary and exactly one result state (see the skill's `operating-protocol.md`): `success` (all passes ran on the resolved rule set), `incomplete` (a declared baseline was not loaded or the declaration is malformed — the compliance pass is marked incomplete), or `failed`. Include the baseline-not-loaded declaration when applicable, then:
 
-- **Native findings**: `N1, N2, …` — each with severity, `file:line`, what is wrong, why it matters, suggested fix.
-- **Compliance findings**: `C1, C2, …` — each with severity, `file:line`, the violated rule citation, what deviates, suggested fix. Include `stale-override` findings here; they share the `C` sequence.
+- **Native findings**: `N1, N2, …` — each in the Finding Detail Contract format below.
+- **Compliance findings**: `C1, C2, …` — each in the Finding Detail Contract format below, with the violated rule citation. Include `stale-override` findings here; they share the `C` sequence.
 - **Checklist results**: per item ID — pass / fail / not-applicable, with one-line evidence for fail.
 - **Doc impact**: whether to run `/llmdoc:update`, impacted docs, and doc-defect signals numbered `D1, D2, …` to carry into its triage.
 
 Every finding carries a report-unique ID so follow-up requests ("fix C2", "explain N3") are unambiguous. Number in severity order within each section; IDs are per-report, not stable across runs.
+
+### Finding Detail Contract
+
+Findings are the deliverable of a review. Brevity, concise-output, or terse-style preferences (output styles, project instructions) apply to the verdict summary and section framing ONLY — never to the content of a finding. Unless `--brief` was passed, every `N` and `C` finding carries all of:
+
+- **Header**: ID · severity · `file:line` (or line range) · one-line title.
+- **Evidence**: the offending code quoted from the reviewed content (the few lines that matter), not just a location. For compliance findings, also quote the violated rule text alongside its citation.
+- **Scenario**: the concrete input, state, or sequence that triggers the problem and the resulting wrong behavior (crash, wrong value, data loss, leak, rule deviation). For compliance findings, what the code does versus what the rule requires.
+- **Impact**: who or what is affected and how likely or severe it is.
+- **Fix**: a concrete change — a code snippet or an exact edit — not "consider handling X". When several fixes are viable, recommend one.
+
+A finding that cannot state a concrete scenario is not a finding: downgrade it to a `note`-severity item that says so explicitly, or drop it. A finding missing evidence or a fix is incomplete — complete it before reporting. `--brief` collapses each finding to one line but never drops the citation of a compliance finding.
 
 Rank findings by severity within each section. When a section is empty, state that explicitly — an empty compliance section with a loaded baseline is a meaningful result, an empty one with an unloaded baseline is not.
 
@@ -66,3 +79,4 @@ Rank findings by severity within each section. When a section is empty, state th
 - Compliance findings without a rule citation are invalid — recategorize or drop them.
 - A registered override is not a violation; a stale override reason is.
 - An unreadable declared baseline never silently downgrades the review: the gap is stated in the opening line.
+- Output-style brevity never strips finding detail; only `--brief` does.

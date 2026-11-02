@@ -11,6 +11,12 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.4.0-team.5 — 2026-11-02
+
+### Fixed: review findings collapsed to one-liners under a concise output style (found in oc-app)
+
+In a project with `"outputStyle": "Concise"`, `/llmdoc:review` reported each finding as a bare label — severity, location, a few words — with no evidence or failure scenario, which is useless for code review. The output contract listed the finding fields but never required depth, so session-wide brevity pressure won. Both review contracts now carry a Finding Detail Contract: every `N`/`C` finding must include the quoted offending code (plus quoted rule text for compliance), a concrete trigger scenario, impact, and a concrete fix; brevity preferences apply only to the verdict summary and framing. A finding without a concrete scenario is downgraded to an explicit `note` or dropped. The new `--brief` flag opts into the compact one-line-per-finding report and is the only thing that strips finding detail.
+
 ## 2.4.0-team.4 — 2026-09-29
 
 ### Fixed: lazy glob migration skipped legacy routing docs (found by dogfood test)

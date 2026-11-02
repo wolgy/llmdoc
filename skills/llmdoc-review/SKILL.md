@@ -22,7 +22,7 @@ The review has two layers:
 The review is **read-only**: report findings; never edit code or docs. Doc defects found here become triage input for `llmdoc-update`.
 
 Read scope flags from `$ARGUMENTS` / the user message:
-`[--against REF] [--range A..B ...] [--commits SHA,SHA ...] [--staged] [--working-tree]`
+`[--against REF] [--range A..B ...] [--commits SHA,SHA ...] [--staged] [--working-tree] [--brief]`
 
 ## Workflow
 
@@ -33,7 +33,8 @@ Read scope flags from `$ARGUMENTS` / the user message:
    - team baseline: declared when `llmdoc/must/team-standards.md` exists AND carries the machine-readable `- team-baseline-path:` line. When declared, read the conventions and checklists relevant to the diff. Declared but unreadable → continue (read-only), but the report MUST open with a "team baseline not loaded" declaration and mark the compliance pass incomplete; never reconstruct team rules from memory. File present but line missing → malformed declaration: report it as a doc defect under Doc impact and mark the compliance pass incomplete the same way.
    - override registry (`reference/team-overrides.md`, when present): a registered deviation suppresses the corresponding baseline finding; verify its recorded reason is still true and report a `stale-override` finding when it is not. An unregistered deviation is always a violation, even when existing code deviates the same way.
 4. Run the passes in order: native → compliance (rule-cited) → checklist (per applicable item ID: pass / fail / not-applicable) → doc-impact (does the change contradict stable llmdoc claims or warrant `llmdoc-update`?).
-5. Report: verdict summary and exactly one result state first — `success` (all passes ran on the resolved rule set), `incomplete` (a declared baseline was not loaded or the declaration is malformed), or `failed` (see the `llmdoc` skill's `operating-protocol.md`) — with the baseline declaration when applicable, then Native findings (`N1, N2, …`), Compliance findings (`C1, C2, …`, including `stale-override`), Checklist results (per item ID), and Doc impact (signals numbered `D1, D2, …`). Each finding: ID, severity, `file:line`, what, why (rule citation for compliance), suggested fix. IDs are report-unique so follow-ups like "fix C2" are unambiguous — numbered in severity order, per-report, not stable across runs. State empty sections explicitly.
+5. Report: verdict summary and exactly one result state first — `success` (all passes ran on the resolved rule set), `incomplete` (a declared baseline was not loaded or the declaration is malformed), or `failed` (see the `llmdoc` skill's `operating-protocol.md`) — with the baseline declaration when applicable, then Native findings (`N1, N2, …`), Compliance findings (`C1, C2, …`, including `stale-override`), Checklist results (per item ID), and Doc impact (signals numbered `D1, D2, …`). Each finding follows the detail contract in step 6 (or one line per finding under `--brief`). IDs are report-unique so follow-ups like "fix C2" are unambiguous — numbered in severity order, per-report, not stable across runs. State empty sections explicitly.
+6. Finding detail contract. Findings are the deliverable: brevity, concise-output, or terse-style preferences apply to the verdict summary and section framing ONLY, never to a finding's content. Unless `--brief` was passed, every `N`/`C` finding carries — **Header**: ID · severity · `file:line` · one-line title; **Evidence**: the offending code quoted from the reviewed content (plus the quoted rule text for compliance findings); **Scenario**: the concrete input/state/sequence that triggers it and the resulting wrong behavior (or, for compliance, what the code does versus what the rule requires); **Impact**: who or what is affected and how likely/severe; **Fix**: a concrete code snippet or exact edit, recommending one when several are viable. A finding with no concrete scenario is downgraded to an explicit `note` or dropped; one missing evidence or a fix is completed before reporting. `--brief` collapses each finding to one line (ID, severity, `file:line`, what, fix) but never drops a compliance citation.
 
 ## Invariants
 
@@ -41,3 +42,4 @@ Read scope flags from `$ARGUMENTS` / the user message:
 - Compliance findings without a rule citation are invalid — recategorize or drop.
 - A registered override is not a violation; a stale override reason is.
 - An unreadable declared baseline never silently downgrades the review.
+- Output-style brevity never strips finding detail; only `--brief` does.

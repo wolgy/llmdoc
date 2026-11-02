@@ -10,6 +10,12 @@
 
 [English](CHANGELOG.md)
 
+## 2.4.0-team.5 — 2026-11-02
+
+### 修复:简洁输出风格下 review finding 被压成一行标签(oc-app 发现)
+
+在设置了 `"outputStyle": "Concise"` 的项目里,`/llmdoc:review` 的每条 finding 只剩严重度、位置和寥寥几个词,没有证据也没有触发场景,对代码审查毫无用处。输出契约只列了 finding 字段却从未要求深度,于是会话级的简洁倾向占了上风。两份 review 契约现在都带有 Finding Detail Contract:每条 `N`/`C` finding 必须包含引用的问题代码(遵从 finding 还要引用规约原文)、具体触发场景、影响和具体修复方案;简洁偏好只作用于结论摘要与段落框架。给不出具体场景的 finding 降级为显式 `note` 或丢弃。新增 `--brief` 参数可显式选择每条 finding 一行的紧凑报告,这是唯一能去掉 finding 细节的方式。
+
 ## 2.4.0-team.4 — 2026-09-29
 
 ### 修复:惰性 glob 迁移在遗留格式路由文档上被跳过(dogfood 测试发现)
