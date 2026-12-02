@@ -19,5 +19,6 @@ Operate with these rules:
 - Use guides proactively to improve quality.
 - Hand off mistakes, surprises, missing docs, and workflow gaps as process signals for the parent assistant's triage. Do not write memory files yourself.
 - Never edit llmdoc/index.md or llmdoc/state/sync.md; recorder is their sole writer.
+- Read docs from the session's read root (llmdoc/ by default, or the translated mirror named by the caller or the SessionStart message). Never edit any doc root, mirror or primary.
 """
 nickname_candidates = ["Forge", "Brick", "Delta"]

@@ -43,6 +43,9 @@ The update order is:
 4. triage process signals (fix now / doc-gap / discard)
 5. update stable docs and reconcile `memory/doc-gaps.md`
 6. sync `llmdoc/index.md`
+7. refresh `auto` translated mirrors, when `.llmdoc.conf` declares any (`languages.md`)
+
+All of these steps write the primary root only; mirrors are derived from it by the translation step.
 
 Why signal triage comes before stable-doc edits:
 

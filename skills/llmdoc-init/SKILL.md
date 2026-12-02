@@ -26,6 +26,7 @@ Then execute this workflow:
    - Ask the user whether this project is governed by a shared team baseline repository (a repo of team-wide conventions, e.g. `hmbird-llmdoc`) — the team edition — or stands alone.
    - Team edition → STOP this skill without making changes and run the `llmdoc-team-init` workflow instead; it layers the team wiring on top of this base contract.
    - Skip this question when the current run was entered FROM `llmdoc-team-init` (its init/retrofit step re-enters this workflow); the answer is already decided, and asking again would loop.
+   - Then confirm the doc languages (skip when `.llmdoc.conf` already exists, and honor it; skip also when entered from `llmdoc-team-init`, which asks this itself). Ask two things: the **primary language** the docs are written in (default: the language the user writes in; for an existing tree, the language it is already written in), and whether to publish **translated mirrors** — which languages, the directory for each (default `llmdoc-<lang>`), and sync `auto` (refreshed by every `llmdoc-update`) or `manual` (only by `llmdoc-translate`). When the user wants mirrors or names a primary language, write `.llmdoc.conf` at the project root (template in the `llmdoc` skill's `templates.md`; contract in its `languages.md`). Otherwise leave it absent: a single `llmdoc/` root is the default.
 
 2. Inspect the project root.
    - Read top-level manifests and README files.
@@ -53,6 +54,7 @@ Then execute this workflow:
    - Treat investigation output as scratch material, not stable project memory.
 
 5. Generate the initial stable docs.
+   - With `.llmdoc.conf`, every doc below is written to the primary root it declares, in the primary language. Never write a mirror here; mirrors come from step 8.
    - Create `llmdoc/index.md` as the global doc map.
    - Create `llmdoc/startup.md`.
    - Create a small set of MUST docs.
@@ -76,6 +78,8 @@ Then execute this workflow:
    - Fix cheap failures in place; record the rest in `memory/doc-gaps.md` with closure criteria. The owner matrix is scratch under `.llmdoc-tmp/`, never a tracked doc.
    - Any subsystem left at `gap` without a doc-gaps entry, or any `documented` subsystem that fails both retrieval checks, caps the run's result state at `incomplete`.
 
-8. Report exactly one result state (see the `llmdoc` skill's `operating-protocol.md`): `success`, `incomplete` (a required output is missing or acceptance failed — name what is missing), or `failed`. Then summarize what was created and where the startup docs live.
+8. Generate translated mirrors (only when `.llmdoc.conf` declares mirrors): after acceptance passes on the primary, run the `llmdoc-translate` workflow for every `auto` mirror, including its cost confirmation; offer it for `manual` mirrors. A mirror that could not be fully generated caps the result state at `incomplete` (name it and the remaining file count).
+
+9. Report exactly one result state (see the `llmdoc` skill's `operating-protocol.md`): `success`, `incomplete` (a required output is missing or acceptance failed — name what is missing), or `failed`. Then summarize what was created, where the startup docs live, and, with `.llmdoc.conf`, the primary language and each mirror's status. Remind mirror readers to set `LLMDOC_LANG` in their personal settings (`languages.md`).
 
 If the repository already contains `llmdoc/`, read `llmdoc/index.md`, `llmdoc/startup.md`, and the listed MUST docs once on cold start before making broader changes. After context compaction, resume from `LLMDOC_STATE` instead of replaying that package.

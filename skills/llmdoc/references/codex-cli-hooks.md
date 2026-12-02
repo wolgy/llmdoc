@@ -25,6 +25,8 @@ The compact branch should inject only the current startup-pack fingerprint, byte
 
 The provided script fingerprints `llmdoc/index.md`, `llmdoc/startup.md`, and files under `llmdoc/must/`. It also reports their combined UTF-8 byte size against `LLMDOC_STARTUP_MAX_BYTES` (24 KiB by default).
 
+When the project has `.llmdoc.conf`, the script resolves the session's read root through `scripts/llmdoc-lang.sh` (`LLMDOC_LANG`, see `languages.md`), fingerprints that root's startup pack, and names it in every lifecycle message. For a mirror reader it adds a language line: write only to the primary, and read the primary version of any mirror doc that is behind. Primary readers get a one-line lag count for each `auto`/`manual` mirror. Like the drift line, the language line is read-only and fail-open.
+
 ### Compact summary state
 
 `templates/compact-prompt.md` is an optional compaction-prompt override that preserves a structured `LLMDOC_STATE`. It stores paths and distilled task facts, not full document bodies.

@@ -31,6 +31,7 @@
 - Read `architecture/update-orchestration.md` and `guides/updating-update-workflow.md` before changing `/llmdoc:update`, `llmdoc-update`, the commit-watermark change detection, investigator scratch behavior, or recorder update rules.
 - Read `commands/review.md` before changing `/llmdoc:review`; keep `skills/llmdoc-review/SKILL.md` mirrored.
 - Read `commands/team-init.md` before changing `/llmdoc:team-init`; keep `skills/llmdoc-team-init/SKILL.md` mirrored, and leave the base init contract in `commands/init.md`.
+- Read `skills/llmdoc/references/languages.md` before changing the primary/mirror model, `.llmdoc.conf`, `LLMDOC_LANG` resolution, or `/llmdoc:translate`; keep `skills/llmdoc-translate/SKILL.md` and the translator agents mirrored.
 - Read `reference/repo-surfaces.md` before moving or renaming public repo surfaces such as commands, agents, plugin files, or `.codex/config.toml`.
 - `llmdoc/state/sync.md` is machine-managed commit-watermark state, not knowledge: `recorder` is its sole writer; never index it here or in `startup.md`/`must/`.
 

@@ -10,6 +10,8 @@ Distinguish three modes:
 
 ## Cold-start reads
 
+The read root is the doc directory the SessionStart message names: `llmdoc/` by default, or a translated mirror chosen through `LLMDOC_LANG` (see `languages.md`). Below, `llmdoc/` means the read root for reads. Knowledge writes always go to the primary root.
+
 On a cold start, if `llmdoc/` exists:
 
 1. Read `llmdoc/index.md`.

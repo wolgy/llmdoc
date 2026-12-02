@@ -8,7 +8,7 @@
     {
       "name": "llmdoc",
       "source": "./",
-      "description": "llmdoc workflow for Claude Code: bounded cold-start context, routed docs, init, team-init, commit-watermark updates, convention-compliance review, and use"
+      "description": "llmdoc workflow for Claude Code: bounded cold-start context, routed docs, init, team-init, commit-watermark updates, convention-compliance review, translated doc mirrors, and use"
     }
   ]
 }

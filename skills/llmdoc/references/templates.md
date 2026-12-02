@@ -69,6 +69,17 @@ Machine-managed commit watermark. Seed at init with `watermark-commit=$(git rev-
 - updated-by: /llmdoc:init (seed)
 ```
 
+## `.llmdoc.conf` (repository root, only when languages are configured)
+
+Written by `init`/`team-init` when the user declares a primary language or translated mirrors; edited by humans afterwards. Contract: `languages.md`. A mirror's `state/mirror.md` is written only by `scripts/llmdoc-lang.sh record` and has no template.
+
+```
+# llmdoc language configuration (contract: llmdoc skill references/languages.md)
+primary: llmdoc <lang>
+mirror: llmdoc-<lang2> <lang2>
+sync: auto
+```
+
 ## `must/doc-routing.md`
 
 The routing map from subsystems to their owning docs. The `Code paths` column is load-bearing: one or more repo-root-relative globs per row, each backtick-quoted, space-separated, `**` allowed. `/llmdoc:update` matches changed file paths against these globs to compute the candidate impacted-doc set, `/llmdoc:review` routes its compliance pass through them, and the SessionStart hook uses them for the drift status line — keep them current when code moves.

@@ -21,16 +21,18 @@ The standard init workflow in `commands/init.md` remains the base contract; this
    - Unreadable → STOP the whole command. Make no changes. Tell the user to clone the baseline as a sibling of the project, then retry. Never scaffold team files from memory or from the generic templates when the baseline itself is absent.
    - The baseline is READ-ONLY input for the whole run: never create, edit, or "fix" files inside it.
 
-3. Read the team entry docs.
+3. Confirm the doc languages, exactly as in step 1 of `commands/init.md` (primary language, translated mirrors, `.llmdoc.conf`). Ask it here for both the init path and the retrofit path; the re-entered init workflow skips it. A team baseline's own language is chosen by which baseline checkout (branch) each person uses, not by `.llmdoc.conf`, and mirrors never rewrite baseline links.
+
+4. Read the team entry docs.
    - Read the baseline's `index.md` and its listed workflow and template docs (for example `templates/new-project-llmdoc.md` and `templates/team-overrides.md` when present).
    - The baseline's own templates are the source of truth for team-file content; the generic templates in `skills/llmdoc/references/templates.md` are only a fallback for baselines that ship no templates.
 
-4. Wire the team files into `llmdoc/`.
+5. Wire the team files into `llmdoc/`.
    - `llmdoc/must/team-standards.md`: from the baseline's new-project template when present, adjusted to this project's name. It must carry the machine-readable declaration line `- team-baseline-path: <sibling path>`, the fail-closed gate wording, the team must-read list, and the team↔project mapping table.
    - `llmdoc/reference/team-overrides.md`: from the baseline's override template — the deviation registry. An unregistered deviation is a violation.
    - `llmdoc/startup.md`: the gate check is step 0, and `must/team-standards.md` comes first in the reading order.
 
-5. Initialize or retrofit the rest.
+6. Initialize or retrofit the rest.
    - No `llmdoc/` yet → run the full `/llmdoc:init` workflow (skeleton, watermark seed, multi-investigator passes, stable docs, index sync) with the team additions below, skipping its edition-confirmation step — entering from this command already answers it.
    - `llmdoc/` already exists → retrofit only: add the team files, update `startup.md`, and reconcile existing docs against the delta principle; do not regenerate docs that are already correct.
    - Team additions to the base workflow:
@@ -39,6 +41,6 @@ The standard init workflow in `commands/init.md` remains the base contract; this
      - Seed `reference/team-overrides.md` with the deviations the investigation actually verified — each row cites the team rule (file + section or ID) and a currently-true reason. Suspected-but-unverified deviations become `memory/doc-gaps.md` entries with closure criteria, not override rows.
      - Follow the baseline's ID-namespace convention when adding project checklist items (team and project item IDs must not overlap).
 
-6. Synchronize `llmdoc/index.md` per the standard init contract.
+7. Synchronize `llmdoc/index.md` per the standard init contract. On the retrofit path, refresh `auto` mirrors afterwards through the `/llmdoc:translate` workflow, since the team files changed the primary.
 
-7. Report exactly one result state (see the skill's `operating-protocol.md`): `success`, `incomplete` (acceptance failed or a required team file could not be produced), or `failed` (the fail-closed gate stopped the run). Then summarize what was created or retrofitted, where the startup docs live, and confirm the gate: the declared baseline path and its current readability.
+8. Report exactly one result state (see the skill's `operating-protocol.md`): `success`, `incomplete` (acceptance failed or a required team file could not be produced), or `failed` (the fail-closed gate stopped the run). Then summarize what was created or retrofitted, where the startup docs live, and confirm the gate: the declared baseline path and its current readability.

@@ -1,6 +1,6 @@
 ---
 description: "Keep tracked llmdoc docs current with the repository using commit-based change detection and the lightest sufficient update mode."
-argument-hint: "[summary] [--range A..B ...] [--commits SHA,SHA ...] [--since REF] [--from SHA] [--working-tree-only] [--include-default]"
+argument-hint: "[summary] [--range A..B ...] [--commits SHA,SHA ...] [--since REF] [--from SHA] [--working-tree-only] [--include-default] [--no-translate]"
 ---
 
 # /llmdoc:update
@@ -20,6 +20,8 @@ Why:
 - this command should focus on orchestration, not re-explain the whole system
 
 Invariants, design rationale, and verified git semantics: `llmdoc/architecture/update-orchestration.md`.
+
+Languages: when the project root has `.llmdoc.conf`, `llmdoc/` below means the **primary** doc root it declares, even when the session reads a translated mirror. Every read used to decide or write a doc edit uses the primary version; every write goes to the primary, in the primary language. Translated mirrors are refreshed only in step 9. Contract: the `llmdoc` skill's `references/languages.md`.
 
 ## Sync State
 
@@ -82,7 +84,7 @@ Always fold in, as an ADDITIONAL input tagged `worktree` (never advances the wat
 
 Empty range (already synced) — applies ONLY when the watermark was VALID (the `RANGE_BASE=$W` branch) and `W == HEAD`: if there are also no working-tree changes and no batch flags, report `already up to date through <Hshort>` and exit without touching docs, the index, or the watermark. The degraded branches that force `RANGE_BASE=HEAD` (empty/missing watermark → first-run seed; HEAD-behind → refuse) also produce an empty range but are NOT "already synced" — each is handled by its own branch outcome above, not by this terminal.
 
-Doc-commit loop-breaker: exclude `llmdoc/` from the "is there source work?" test. If `git diff --name-only "$RANGE_BASE".."$H" -- ':(exclude)llmdoc/**'` is empty (range non-empty but doc-only), fast-forward the watermark to HEAD with zero doc work. Always exclude the sync file and `.llmdoc-tmp/` from every diff so a run never self-triggers.
+Doc-commit loop-breaker: exclude every doc root from the "is there source work?" test. If `git diff --name-only "$RANGE_BASE".."$H" -- ':(exclude)llmdoc/**'` is empty (range non-empty but doc-only), fast-forward the watermark to HEAD with zero doc work. When `.llmdoc.conf` exists, use the exclusion list from the `llmdoc` skill's `scripts/llmdoc-lang.sh pathspecs` instead of the single `llmdoc/**` pathspec: it covers the primary, every translated mirror, and `.llmdoc.conf`, so a translation commit never counts as source work. Always exclude the sync file and `.llmdoc-tmp/` from every diff so a run never self-triggers.
 
 Content selection: `recorder` reads committed-batch file content at the BATCH TIP (`git show <tip>:<path>`), never from HEAD/disk, except for the uncommitted working-tree set (read from disk, which wins for any currently-dirty path).
 
@@ -160,4 +162,11 @@ Self-authored test: a commit is self-authored when its author email (`git log -1
    - NEVER advance on a `--working-tree-only` run, a failed/partial run, a HEAD-behind-watermark run, or when the safe-to-advance gate fails.
    - After a successful advance, garbage-collect `.llmdoc-tmp/investigations/`: delete every scratch report whose recorded `Range:` tip is an ancestor of the new watermark (`git merge-base --is-ancestor <tip> <new-watermark>`) — its evidence has been consumed. Also delete reports whose recorded revision no longer exists in the repository. Skip GC entirely on runs that did not advance. Git never tracked these files, so deletion is final and safe.
 
-9. Report exactly one result state (see the skill's `operating-protocol.md`): `success` (a committed range was consumed — docs changed, verified unchanged, or both — and the watermark advanced), `no_change` (already up to date; nothing consumed), `incomplete` (degraded or partial run that must not advance), or `failed`. Then report the mode used, resolved range(s)/batches and commit count, old → new watermark (or why it did not move), the docs verified unchanged, any scratch report path, the signal triage outcome (fixed / doc-gap / discarded), the tmp-GC outcome (reports deleted or GC skipped), and the stable docs that changed.
+9. Refresh translated mirrors (only when `.llmdoc.conf` declares mirrors).
+   - Runs after step 8 whether or not the watermark moved, because mirror staleness is a content fact, not a commit fact. Skip it with `--no-translate`, or when this run changed no primary doc and no `auto` mirror is behind.
+   - For each mirror whose sync is `auto`, run the `/llmdoc:translate` workflow (`commands/translate.md`) on that mirror, without its dry-run stop: translate `missing`/`stale`, delete orphans, lint, record. Report hand-edited files (`edited`, `stale-edited`) and do not overwrite them.
+   - When more than about 20 files need translation, ask before dispatching, or leave the mirror for an explicit `/llmdoc:translate` and say so.
+   - `manual` and `off` mirrors are not touched. Name `manual` mirrors that are now behind, so the user can run `/llmdoc:translate`.
+   - A failed or partial refresh never rolls back the primary update or the watermark. It caps the result state at `incomplete`; the next refresh recomputes staleness from hashes and picks up the remainder.
+
+10. Report exactly one result state (see the skill's `operating-protocol.md`): `success` (a committed range was consumed — docs changed, verified unchanged, or both — and the watermark advanced, and any `auto` mirror refresh completed), `no_change` (already up to date; nothing consumed), `incomplete` (degraded or partial run that must not advance, or an `auto` mirror refresh that did not complete), or `failed`. Then report the mode used, resolved range(s)/batches and commit count, old → new watermark (or why it did not move), the docs verified unchanged, any scratch report path, the signal triage outcome (fixed / doc-gap / discarded), the tmp-GC outcome (reports deleted or GC skipped), the stable docs that changed, and the mirror outcome per mirror (translated / deleted / skipped hand edits / still behind, or "no mirrors").

@@ -58,4 +58,63 @@ if command -v jq >/dev/null 2>&1; then
   jq -e . "$bundled_hooks" >/dev/null
 fi
 
+# Language fixture: a zh-CN primary with an en mirror in a throwaway git repository.
+lang_helper="$skill_root/scripts/llmdoc-lang.sh"
+if command -v git >/dev/null 2>&1; then
+  fixture="$(mktemp -d "${TMPDIR:-/tmp}/llmdoc-lang-fixture.XXXXXX")"
+  cleanup_fixture() {
+    case "$fixture" in
+      "${TMPDIR:-/tmp}"/llmdoc-lang-fixture.*) rm -r -f -- "$fixture" ;;
+    esac
+  }
+  trap cleanup_fixture EXIT
+  (
+    cd "$fixture"
+    git init -q
+    git config user.email fixture@example.invalid
+    git config user.name fixture
+    mkdir -p llmdoc/must llmdoc/state llmdoc/memory llmdoc-en/must
+    printf '# 索引\n\n- [基础](must/basics.md)\n' > llmdoc/index.md
+    printf '# 启动\n\n1. `llmdoc/must/basics.md`\n' > llmdoc/startup.md
+    printf '# 基础\n\n- team-baseline-path: ../base\n' > llmdoc/must/basics.md
+    printf -- '- watermark-commit: none\n' > llmdoc/state/sync.md
+    printf '# Gaps\n' > llmdoc/memory/doc-gaps.md
+    printf 'primary: llmdoc zh-CN\nmirror: llmdoc-en en\n' > .llmdoc.conf
+    printf '# Index\n\n- [Basics](must/basics.md)\n' > llmdoc-en/index.md
+    printf '# Startup\n\n1. `llmdoc-en/must/basics.md`\n' > llmdoc-en/startup.md
+    printf '# Basics\n\n- team-baseline-path: ../base\n' > llmdoc-en/must/basics.md
+    git add -A
+    git commit -q -m fixture
+  )
+  bash "$lang_helper" -C "$fixture" lint llmdoc-en index.md startup.md must/basics.md >/dev/null \
+    || fail "lint rejected a structurally faithful translation"
+  bash "$lang_helper" -C "$fixture" record llmdoc-en index.md startup.md must/basics.md >/dev/null \
+    || fail "record failed on the fixture"
+  status_out="$(bash "$lang_helper" -C "$fixture" status llmdoc-en)"
+  assert_not_contains "$status_out" "stale"
+  assert_not_contains "$status_out" "missing"
+  assert_not_contains "$status_out" "state/"
+  assert_not_contains "$status_out" "memory/"
+
+  en_cold="$(CLAUDE_PROJECT_DIR="$fixture" LLMDOC_LANG=en "$session_script" cold)"
+  assert_contains "$en_cold" "Read llmdoc-en/index.md"
+  assert_contains "$en_cold" "Edit docs only in llmdoc/"
+  assert_not_contains "$en_cold" "behind the primary"
+  zh_cold="$(CLAUDE_PROJECT_DIR="$fixture" LLMDOC_LANG= "$session_script" cold)"
+  assert_contains "$zh_cold" "Read llmdoc/index.md"
+
+  printf '\n更新\n' >> "$fixture/llmdoc/must/basics.md"
+  en_stale="$(CLAUDE_PROJECT_DIR="$fixture" LLMDOC_LANG=en "$session_script" cold)"
+  assert_contains "$en_stale" "1 mirror doc(s) are behind the primary"
+  assert_contains "$en_stale" "must/basics.md"
+  zh_stale="$(CLAUDE_PROJECT_DIR="$fixture" LLMDOC_LANG= "$session_script" cold)"
+  assert_contains "$zh_stale" "llmdoc-en (en) 1 doc(s) behind"
+  en_compact="$(CLAUDE_PROJECT_DIR="$fixture" LLMDOC_LANG=en "$session_script" compact)"
+  assert_contains "$en_compact" "Do not reload the llmdoc skill, llmdoc-en/index.md"
+
+  if command -v jq >/dev/null 2>&1; then
+    printf '%s' "$en_stale" | jq -e . >/dev/null || fail "mirror cold-start output is not valid JSON"
+  fi
+fi
+
 printf 'Lifecycle hook verification passed. fingerprint=%s\n' "$cold_fingerprint"

@@ -26,6 +26,9 @@ Scan tracked `llmdoc/` (honoring `--scope`) and report, each finding with action
 6. **Dead routing rows** — globs matching nothing, or rows whose docs no longer exist.
 7. **Startup budget** — `index.md` + `startup.md` + `must/` UTF-8 size vs the 24 KiB default; heaviest contributors when over.
 8. **Stale doc-gaps** — entries whose closure criteria are met or whose concern no longer applies.
+9. **Translated mirrors** (only with `.llmdoc.conf`) — per mirror from the `llmdoc` skill's `scripts/llmdoc-lang.sh status <mirror>`: hand-edited files (`edited`, `stale-edited`; a real fact belongs in the primary), `orphan` files, the `missing`/`stale` count, mirrors not generated, and each mirror's startup-pack size against the budget. Fixed by `llmdoc-translate`, never by prune.
+
+With `.llmdoc.conf`, `llmdoc/` means the primary root: findings 1–8 cover the primary only and cite primary paths; mirrors appear only under finding 9.
 
 Boundaries: `.llmdoc-tmp/` is never counted (its GC belongs to update/init); `llmdoc/state/sync.md` is never a target; the team baseline is read-only, and `must/team-standards.md` / `reference/team-overrides.md` are never deletion candidates — a suspicious override row is reported for review/update to pursue, not touched here.
 
@@ -39,6 +42,7 @@ End with the proposed action list and `dry_run` (or `no_change` when there is no
 4. Reconcile `memory/doc-gaps.md`: close resolved entries; add no new gaps for content deleted under the knowledge gate or a scope exclusion.
 5. Keep the cold-start pack within budget; report before/after byte size.
 6. Never advance the watermark or touch `llmdoc/state/sync.md` — the next `llmdoc-update` fast-forwards the doc-only commit via its loop-breaker.
+7. Never edit a translated mirror. After applying, name the mirrors now behind so the user can run `llmdoc-translate` (`auto` mirrors are also refreshed by the next `llmdoc-update`).
 
 ## Report
 

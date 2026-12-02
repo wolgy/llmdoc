@@ -5,12 +5,12 @@
 `llmdoc` is a doc-driven workflow for both Claude Code and Codex.
 
 - Core skill: `llmdoc`
-- Claude Code commands: `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, `/llmdoc:review`
-- Codex helper skills: `llmdoc-init`, `llmdoc-team-init`, `llmdoc-update`, `llmdoc-review`
+- Claude Code commands: `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, `/llmdoc:review`, `/llmdoc:prune`, `/llmdoc:translate`
+- Codex helper skills: `llmdoc-init`, `llmdoc-team-init`, `llmdoc-update`, `llmdoc-review`, `llmdoc-prune`, `llmdoc-translate`
 
 ## About This Fork
 
-This repository is a fork of [TokenRollAI/llmdoc](https://github.com/TokenRollAI/llmdoc), diverging at upstream **v2.3.0** (commit `1ad676f`, 2026-07-28). Everything below v2.3.0 — bounded cold-start context, L0/L1 routing, commit-watermark updates, lifecycle-aware hooks — is inherited from upstream unchanged. The fork (v2.3.0-team.2) differs in six ways:
+This repository is a fork of [TokenRollAI/llmdoc](https://github.com/TokenRollAI/llmdoc), diverging at upstream **v2.3.0** (commit `1ad676f`, 2026-07-28). Everything below v2.3.0 — bounded cold-start context, L0/L1 routing, commit-watermark updates, lifecycle-aware hooks — is inherited from upstream unchanged. The fork differs in seven ways:
 
 1. **Narrative process memory is removed.** Upstream stores per-task reflections (`memory/reflections/`, written by a `reflector` agent), durable decisions (`memory/decisions/`), and a count-triggered `lessons-learned.md` archive. This fork deletes all three surfaces and the `reflector` agent. Rationale: a stable-doc claim is falsifiable against the repository, but a narrative about a past task is not — and unverifiable narratives that get read as quality input contaminate future work. Process signals are instead **triaged at update time into exactly three exits**: a verifiable stable-doc fix applied in the same run, an actionable `doc-gaps.md` entry with closure criteria, or the trash. `memory/` holds a single file (`doc-gaps.md`) with no permanent residents; durable design rationale is written into stable-doc prose as current-state facts.
 2. **`/llmdoc:review` is added** (`llmdoc-review` in Codex): a read-only two-layer change-set review — the native pass (correctness, concurrency, security, tests) plus a compliance pass against project llmdoc conventions and the team baseline. Every compliance finding must cite the written rule it violates; registered deviations suppress findings, stale deviation reasons are themselves reported, and applicable checklist items are evaluated per ID.
@@ -18,6 +18,7 @@ This repository is a fork of [TokenRollAI/llmdoc](https://github.com/TokenRollAI
 4. **The team baseline layer is a first-class concept**: the machine-readable `- team-baseline-path:` declaration, the baseline-is-read-only invariant in `recorder`, generic fallback templates, and a defined two-layer knowledge model in the doc-structure reference.
 5. **`.llmdoc-tmp/` cleanup is active, not just permitted.** Upstream grants permission to delete scratch artifacts but nothing ever deletes them. This fork adds deterministic cleanup: `/llmdoc:update` garbage-collects consumed investigation reports after every successful watermark advance, `/llmdoc:init` re-bootstrap drops reports that are stale by their own metadata, and the optional `Stop` hook prunes its own logs after 7 days.
 6. **The developer environment is an explicit scope exclusion.** A `Scope exclusions` category is added to the doc-structure reference, and its first entry puts machine-local setup out of scope: toolchain paths, build/test/run command lines and their flags, local launch configuration, and "project setup" guides under any name. Rationale: those values differ per machine and per developer preference, so a tracked doc is wrong for most readers by construction — and it is not inert, because a documented setup pressures everyone toward one person's environment while costing every reader cold-start budget. The exclusion is enforced at each stage rather than stated once and ignored: `investigator` does not gather the evidence, `init` does not slice the theme or emit the guide, `update` discards such signals instead of recording a doc-gap, and `recorder` deletes existing such docs instead of refreshing them. Architectural facts that build and deploy files encode stay fully in scope — document the fact, never the procedure.
+7. **Docs can be published in several languages.** An optional `.llmdoc.conf` declares one **primary** doc root (the truth, written in one language) and any number of translated **mirrors** (e.g. `llmdoc-en/`). Mirrors are derived, never edited: the new `/llmdoc:translate` (`llmdoc-translate` in Codex) and the `translator` agent write them, `/llmdoc:update` refreshes `auto` mirrors at the end of each run, and a per-mirror manifest of git blob hashes makes staleness a deterministic fact. Each person picks the language their sessions read with `LLMDOC_LANG`; the SessionStart hook loads that root and sends the reader to the primary for any mirror doc that is behind. Rationale: two hand-maintained copies of the same facts drift with no referee, so exactly one root is ever written.
 
 The full change record, rationale, and migration guide for existing projects live in [CHANGELOG.md](CHANGELOG.md).
 
@@ -48,8 +49,9 @@ This refactor keeps the public interface small and moves the rest into one reusa
 ## Public Surface
 
 - Core skill: `llmdoc`
-- Claude Code commands: `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, `/llmdoc:review`, `/llmdoc:prune`
-- Codex helper skills: `llmdoc-init`, `llmdoc-team-init`, `llmdoc-update`, `llmdoc-review`, `llmdoc-prune`
+- Claude Code commands: `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, `/llmdoc:review`, `/llmdoc:prune`, `/llmdoc:translate`
+- Codex helper skills: `llmdoc-init`, `llmdoc-team-init`, `llmdoc-update`, `llmdoc-review`, `llmdoc-prune`, `llmdoc-translate`
+- Optional language config: `.llmdoc.conf` (primary doc root plus translated mirrors) and the per-person `LLMDOC_LANG`
 - Claude Code plugin support: `.claude-plugin/`
 - Codex CLI plugin support: `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`
 - Codex CLI subagents: `.codex/agents/*.toml`
@@ -121,6 +123,7 @@ The command:
 5. Triages process signals: verifiable doc defects are fixed in the same run, real-but-unfixable ones become `doc-gaps.md` entries with closure criteria, and everything else is discarded — no narrative memory files are written
 6. Updates stable docs and reconciles `llmdoc/memory/doc-gaps.md`
 7. Synchronizes `llmdoc/index.md` and advances the watermark on success
+8. Refreshes `auto` translated mirrors when `.llmdoc.conf` declares any (skip with `--no-translate`); see [Languages](#languages)
 
 In normal use, the main assistant should proactively ask whether to run `/llmdoc:update` when the task produced durable knowledge or surfaced doc defects.
 
@@ -146,6 +149,35 @@ In Claude Code, this is a command.
 In Codex, use the helper skill `llmdoc-prune` for the equivalent workflow.
 
 Prune is report-first: the default run modifies nothing and ends in `dry_run`, listing duplicates, fragments, reconstructable content, scope-exclusion violations, orphans, dead routing rows, the startup-budget status, and stale doc-gaps. Apply the reduction only with `--apply` or after confirming the report. Applying enforces move hygiene — every merge, rename, or deletion rewrites all references, including the `must/doc-routing.md` rows and globs — and never touches the watermark, `.llmdoc-tmp/`, or the team-baseline files.
+
+### `/llmdoc:translate`
+
+Use `/llmdoc:translate` to generate a translated mirror for the first time, refresh a `manual` mirror, repair one after a failed refresh, or retranslate everything with `--full`.
+
+In Claude Code, this is a command.
+In Codex, use the helper skill `llmdoc-translate` for the equivalent workflow.
+
+It translates only mirror files whose primary source changed (by git blob hash), deletes orphans, lints every translation for structure (headings, tables, code fences, machine-readable lines, resolvable links), and records the result in the mirror's manifest. Hand-edited mirror files are reported, not overwritten. `--dry-run` shows the plan; runs over about 20 files ask before dispatching `translator` agents.
+
+## Languages
+
+A project can keep its llmdoc in one language and publish translated copies for people who work in another. Without `.llmdoc.conf`, nothing changes: the single doc root is `llmdoc/`.
+
+```
+# .llmdoc.conf (tracked, repository root)
+primary: llmdoc zh-CN        # the truth; the only root knowledge is written to
+mirror: llmdoc-en en         # zero or more; optional per-mirror auto|manual|off
+sync: auto                   # auto = refreshed by every /llmdoc:update; manual = only /llmdoc:translate
+default-read: zh-CN          # what sessions read when LLMDOC_LANG is unset
+```
+
+- **One direction.** `recorder` writes only the primary, in the primary language, even in a session that reads a mirror. Mirrors are written only by the translation step, so they never hold a fact the primary lacks. `state/` (the watermark) and `memory/` (`doc-gaps.md`) exist only in the primary.
+- **Each reader picks a language.** Set `LLMDOC_LANG` outside the repository: `.claude/settings.local.json` → `{"env": {"LLMDOC_LANG": "en"}}` in Claude Code, or `export LLMDOC_LANG=en` for Codex. The SessionStart hook loads that root's startup pack and names it in the session context.
+- **Staleness is a fact, not a guess.** `<mirror>/state/mirror.md` records the blob hash of each source and translation. The hook lists mirror docs that are behind the primary and tells the reader to read the primary version of those; primary readers see how far each mirror lags.
+- **Translations keep what tools read.** Paths, link targets, code, identifiers, routing globs, and `- key:` lines stay verbatim; doc-root paths are rewritten to the mirror; links to a team baseline are left alone (the baseline's language is chosen by its own checkout, e.g. an `en` branch).
+- **No loops.** Every doc root and `.llmdoc.conf` are excluded from change detection, so a translation commit is doc-only and never triggers another update.
+
+Full contract: [`skills/llmdoc/references/languages.md`](skills/llmdoc/references/languages.md).
 
 ## Context Lifecycle
 
@@ -198,6 +230,7 @@ Architectural facts that build and deploy files happen to encode — module grap
 | `investigator` | Evidence gathering for chat, current-state research, or temporary scratch reports |
 | `worker` | Executes well-defined tasks and hands off process signals |
 | `recorder` | Maintains stable llmdoc documents and `memory/doc-gaps.md` |
+| `translator` | Writes translated mirror docs from the primary root, preserving structural tokens |
 
 ## Install
 
@@ -335,7 +368,8 @@ Switching the plugin does not touch any project's `llmdoc/` content. To migrate 
 ## Repo Files
 
 The reusable skill lives at [`skills/llmdoc/SKILL.md`](skills/llmdoc/SKILL.md).
-The Codex helper entry skills live at [`skills/llmdoc-init/SKILL.md`](skills/llmdoc-init/SKILL.md), [`skills/llmdoc-team-init/SKILL.md`](skills/llmdoc-team-init/SKILL.md), [`skills/llmdoc-update/SKILL.md`](skills/llmdoc-update/SKILL.md), and [`skills/llmdoc-review/SKILL.md`](skills/llmdoc-review/SKILL.md).
+The Codex helper entry skills live at [`skills/llmdoc-init/SKILL.md`](skills/llmdoc-init/SKILL.md), [`skills/llmdoc-team-init/SKILL.md`](skills/llmdoc-team-init/SKILL.md), [`skills/llmdoc-update/SKILL.md`](skills/llmdoc-update/SKILL.md), [`skills/llmdoc-review/SKILL.md`](skills/llmdoc-review/SKILL.md), [`skills/llmdoc-prune/SKILL.md`](skills/llmdoc-prune/SKILL.md), and [`skills/llmdoc-translate/SKILL.md`](skills/llmdoc-translate/SKILL.md).
+The language helper (config resolution, mirror staleness, translation lint) lives at [`skills/llmdoc/scripts/llmdoc-lang.sh`](skills/llmdoc/scripts/llmdoc-lang.sh).
 Detailed references live under [`skills/llmdoc/references/`](skills/llmdoc/references/).
 Codex hook templates live under [`skills/llmdoc/templates/`](skills/llmdoc/templates/).
 The plugin-bundled Codex hook lives at [`hooks/hooks.json`](hooks/hooks.json).
@@ -348,6 +382,7 @@ This repository now also includes project-scoped Codex custom agents:
 - [`.codex/agents/llmdoc-investigator.toml`](.codex/agents/llmdoc-investigator.toml)
 - [`.codex/agents/llmdoc-worker.toml`](.codex/agents/llmdoc-worker.toml)
 - [`.codex/agents/llmdoc-recorder.toml`](.codex/agents/llmdoc-recorder.toml)
+- [`.codex/agents/llmdoc-translator.toml`](.codex/agents/llmdoc-translator.toml)
 
 These follow the Codex subagent docs pattern for project-scoped standalone TOML files under `.codex/agents/`, so they apply when you open this repository in Codex.
 

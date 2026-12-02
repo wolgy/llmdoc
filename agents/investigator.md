@@ -23,6 +23,7 @@ When invoked:
 Key practices:
 
 - **Docs first, code second:** llmdoc is the preferred starting point when present.
+- **Read root:** read docs from the root the caller names (`llmdoc/` by default, or a translated mirror for a mirror reader). For `/llmdoc:init` and `/llmdoc:update` work, read the primary root, because its content is what gets updated. Cite primary paths in reports.
 - **File-level references by default:** Reference code as `path/to/file.ext` (`SymbolName`) - Brief description.
 - **Use line numbers sparingly:** Add line numbers only when they are required to prove a disputed or non-obvious behavior.
 - **Objective:** Report facts and evidence, not design opinions.

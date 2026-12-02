@@ -59,6 +59,10 @@ Where it belongs instead: the project's own `README`/`CONTRIBUTING` for the part
 
 Not excluded by this rule: architectural facts that build and deploy files happen to encode. The module graph and dependency direction, which configuration source is authoritative, what artifacts are produced, and deployment topology all remain in scope. Document the fact — "runtime configuration is loaded from X, not from in-repo resources" — never the procedure — "export Y and run Z".
 
+## Doc roots and languages
+
+A project normally has one doc root, `llmdoc/`. With `.llmdoc.conf` it has one **primary** root (the truth, in the primary language, the only place knowledge is written, the sole owner of `state/` and `memory/`) and zero or more **mirrors**: derived translations at the same relative paths, written only by the translation step and tracked by content hash in `<mirror>/state/mirror.md`. Each person picks the root their sessions read with `LLMDOC_LANG`. The full contract (config, read-root resolution, translation rules, staleness states, sync triggers) is `languages.md`.
+
 ## Team baseline layer
 
 A project may adopt a shared team baseline: a sibling repository of team-wide conventions, declared by `llmdoc/must/team-standards.md` through its machine-readable `- team-baseline-path: <path>` line. When a baseline is declared:
@@ -96,14 +100,15 @@ The model-visible startup cost must remain bounded independently of the total nu
 - Put L1 subsystem indexes beside the documents they route, for example `llmdoc/architecture/payments/index.md`.
 - Load only the L1 index for the active subsystem, then only the leaf documents needed for the task.
 - Do not add every subsystem index or leaf document to `startup.md`.
-- Keep the UTF-8 size of `index.md` + `startup.md` + `must/` under 24 KiB by default. A project may set a stricter `LLMDOC_STARTUP_MAX_BYTES`; exceeding the budget is a maintenance signal, not permission to omit required invariants silently.
+- Keep the UTF-8 size of `index.md` + `startup.md` + `must/` under 24 KiB by default. A project may set a stricter `LLMDOC_STARTUP_MAX_BYTES`; exceeding the budget is a maintenance signal, not permission to omit required invariants silently. With translated mirrors, the budget applies to each root separately: the same content takes a different number of bytes in each language.
 - Prefer no more than about eight task documents at once. If more appear necessary, route again by responsibility or runtime flow.
 
 The byte limit is a deterministic proxy rather than an exact model-token count. It exists to prevent unbounded growth across models and languages.
 
 ## Ownership
 
-- `recorder` owns `llmdoc/index.md`, `llmdoc/startup.md`, all stable docs, and `memory/doc-gaps.md`
+- `recorder` owns `llmdoc/index.md`, `llmdoc/startup.md`, all stable docs, and `memory/doc-gaps.md` — in the primary root only
+- `translator` writes mirror docs; `scripts/llmdoc-lang.sh record` alone writes a mirror's `state/mirror.md`
 - temporary investigation scratch stays in `.llmdoc-tmp/`
 
 ## Splitting rules

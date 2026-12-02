@@ -10,6 +10,25 @@
 
 [English](CHANGELOG.md)
 
+## 2.5.0-team.1 — 2026-12-02
+
+### 新增:翻译镜像——一个主文档根,任意多种语言
+
+项目现在可以用一种语言维护 llmdoc,同时为使用其他语言的人发布翻译副本。仓库根目录下可选、纳入版本控制的 `.llmdoc.conf` 声明一个**主文档根**(`primary: llmdoc zh-CN`)和零个或多个**镜像**(`mirror: llmdoc-en en [auto|manual|off]`),以及默认同步方式和默认读取语言。任何语言都可以做主语言;没有 `mirror` 行就不做任何翻译;完全没有该文件时,行为与之前完全一致(已验证 hook 输出逐字节相同)。
+
+- **单向派生。** 知识只用主语言写入主文档根,即使会话读的是镜像。`recorder` 从不触碰镜像;新增的 `translator` agent(Claude `agents/translator.md`,Codex `llmdoc_translator`)是镜像文档的唯一写入者。`state/` 与 `memory/` 只存在于主文档根。理由:同一事实的两份可编辑副本没有裁判,必然漂移。
+- **每人自选读取根。** 每个人在仓库之外设置 `LLMDOC_LANG`(Claude Code 用 `.claude/settings.local.json` 的 env,Codex 用 shell)。SessionStart hook 加载对应文档根的 startup pack,在每条生命周期消息里点名该目录,并提醒镜像读者只往主文档根写。
+- **确定性的过期判定。** 每个镜像维护 `state/mirror.md`,记录每个源文件与译文的 git blob 哈希。状态有:`ok`、`missing`、`stale`、`edited`(镜像被人工改过)、`stale-edited`、`orphan`。落后的文档会把镜像读者引回主版本;读主文档根的人能看到每个镜像落后多少。
+- **新增 `/llmdoc:translate`**(Codex 侧 `llmdoc-translate`):首次生成、刷新、修复,以及 `--full` 全量重译。只翻译过期或缺失的文件,删除孤儿文件,人工改动只报告不覆盖,每份译文都做结构校验,写入清单;超过约 20 个文件先询问。`--dry-run` 只报告计划。
+- **`/llmdoc:update` 刷新 `auto` 镜像**,作为新的最后一步(第 9 步),在水位线步骤之后执行且与之独立。`--no-translate` 可跳过。刷新失败绝不回滚主文档根或水位线,只把结果上限压到 `incomplete`,下次刷新按哈希接着做剩余部分。loop-breaker 现在排除所有文档根和 `.llmdoc.conf`,翻译提交属于纯文档提交。
+- **init、team-init、prune、review。** `init`/`team-init` 会询问主语言和镜像,写入 `.llmdoc.conf`,并在验收通过后生成 `auto` 镜像。`prune` 报告镜像的人工改动、孤儿文件、落后程度和各镜像的启动包预算,且从不修改镜像。`review` 从会话的读取根读规则,但引用主文档根路径,并标记"改了镜像却没改对应主文档"的变更。
+- **翻译规则。** 路径、链接目标、代码、标识符、路由 glob 和 `- key:` 行原样保留。文档根路径改写为镜像目录,但 `state/` 与 `memory/` 继续指向主文档根。团队基线链接不动:基线的语言由它自己的检出决定(例如 `en` 分支)。
+- **辅助脚本** `skills/llmdoc/scripts/llmdoc-lang.sh` 承载所有确定性步骤(`resolve`、`pathspecs`、`status`、`record`、`lint`)。`verify-lifecycle-hooks.sh` 现在还会构造一个中英文 fixture,检查读取根解析、过期判定和 hook 的语言提示行。
+
+契约:`skills/llmdoc/references/languages.md`。
+
+迁移:无需迁移。要给现有项目加镜像:添加 `.llmdoc.conf`,运行 `/llmdoc:translate`(首次运行会翻译整棵树,因此会先询问),并让镜像读者设置 `LLMDOC_LANG`。如果项目的 `CLAUDE.md`/`AGENTS.md` 把 `llmdoc/index.md` 写死为入口,请改为指向 SessionStart 消息里点名的文档根。
+
 ## 2.4.0-team.5 — 2026-11-02
 
 ### 修复:简洁输出风格下 review finding 被压成一行标签(oc-app 发现)

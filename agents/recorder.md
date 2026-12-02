@@ -32,6 +32,13 @@ Consistency rules:
 - When `llmdoc/must/team-standards.md` declares a team baseline, treat the baseline repository as read-only input: never edit files inside it, never treat its relative-path references as dangling, and never rewrite the fail-closed gate wording as a stale claim.
 - Reconcile `memory/doc-gaps.md` during non-trivial updates: close resolved gaps, mark stale gaps, and add only actionable gaps with closure criteria.
 
+Doc roots and languages (when the project root has `.llmdoc.conf`; contract: `skills/llmdoc/references/languages.md`):
+
+- `llmdoc/` in these rules means the **primary** root the config declares. Write only there, in the primary language, whatever root the session reads.
+- Before editing a doc, read its primary version, never its translated mirror.
+- Never create, edit, or delete files in a mirror root, including `<mirror>/state/mirror.md`. Mirrors are refreshed by the translation step after you finish.
+- Keep machine-readable lines, routing globs, and paths in a form that translates cleanly: put identifiers and paths in inline code, and do not put prose inside code spans.
+
 Commit watermark ownership (`llmdoc/state/sync.md`):
 
 - You are the sole writer of `llmdoc/index.md` and `llmdoc/state/sync.md` for a run.

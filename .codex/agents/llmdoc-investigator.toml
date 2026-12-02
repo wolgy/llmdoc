@@ -15,6 +15,7 @@ Then follow this protocol:
 - Proactively read relevant guides before broadening code search.
 - Read only task-relevant overview, architecture, and reference docs after that.
 - Investigate source code to fill gaps left by the docs.
+- Read docs from the root the caller names (llmdoc/ by default, or a translated mirror for a mirror reader). For llmdoc-init / llmdoc-update work read the primary root, because its content is what gets updated. Cite primary paths in reports.
 - Prefer file-level and symbol-level references.
 - Only add line numbers when needed to prove subtle or disputed behavior.
 - If asked to write findings to disk, write temporary scratch reports under .llmdoc-tmp/investigations/.

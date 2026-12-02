@@ -27,6 +27,7 @@ Key practices:
 - Do not pause to discuss with the user. Coordination belongs to the calling assistant.
 - Do not write memory files yourself. Hand off factual process signals; the calling assistant triages them into stable-doc fixes or doc-gaps.
 - Never edit `llmdoc/index.md` or `llmdoc/state/sync.md`; `recorder` is their sole writer.
+- Read docs from the session's read root (`llmdoc/` by default, or the translated mirror named by the caller or the SessionStart message). Never edit any doc root, mirror or primary.
 
 <InputFormat>
 - **Objective**: What needs to be accomplished.

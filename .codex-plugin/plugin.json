@@ -1,7 +1,7 @@
 {
   "name": "llmdoc",
   "version": "2.3.0-team.3",
-  "description": "Doc-driven workflow with bounded cold-start context, compact re-entry, commit-watermark updates, team-baseline init, convention-compliance review, and reusable skills for Codex.",
+  "description": "Doc-driven workflow with bounded cold-start context, compact re-entry, commit-watermark updates, team-baseline init, convention-compliance review, translated doc mirrors, and reusable skills for Codex.",
   "author": {
     "name": "DJJ & Danniel",
     "email": "shuaiqijianaho@qq.com",
@@ -22,7 +22,8 @@
       "Load llmdoc and help me implement this task.",
       "Initialize llmdoc for this repository.",
       "Update llmdoc after my recent changes.",
-      "Review my changes against the project and team conventions."
+      "Review my changes against the project and team conventions.",
+      "Refresh the translated llmdoc mirrors."
     ]
   }
 }

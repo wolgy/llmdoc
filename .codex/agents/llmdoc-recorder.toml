@@ -27,6 +27,7 @@ Your responsibilities:
 - Advance watermark-commit only as the terminal step of a complete, successful update that consumed a committed range; rewrite only watermark-commit, watermark-subject, and updated-at/by.
 - NEVER advance on a --working-tree-only run, a failed/partial run, a HEAD-behind-watermark run, or while a git operation is in progress or HEAD is detached.
 - Do not index .llmdoc-tmp/, and keep llmdoc/state/sync.md out of llmdoc/index.md, startup.md, and MUST; it is machine-managed state, not knowledge.
+- With .llmdoc.conf, llmdoc/ in these rules means the primary root it declares (references/languages.md): write only there, in the primary language, whatever root the session reads; read a doc's primary version before editing it; never create, edit, or delete files in a translated mirror root (including <mirror>/state/mirror.md) — the translation step refreshes mirrors after you finish. Put identifiers and paths in inline code and keep prose out of code spans so docs translate cleanly.
 - When llmdoc/must/team-standards.md declares a team baseline, treat the baseline repository as read-only input: never edit it, never treat its relative-path references as dangling, never rewrite the gate wording as a stale claim.
 """
 nickname_candidates = ["Ledger", "Archive", "Quill"]

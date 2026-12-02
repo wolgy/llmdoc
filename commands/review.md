@@ -29,7 +29,7 @@ Read committed-range file content at the range tip (`git show <tip>:<path>`); re
 
 ## Rule Sources (compliance pass)
 
-Resolve the applicable rule set before reading the diff in depth:
+Resolve the applicable rule set before reading the diff in depth. Rules are read from the session's read root (a translated mirror for a mirror reader; see the skill's `languages.md`). Citations always name the **primary** path, so a finding means the same thing to every reader. When a mirror doc is behind its primary, read the primary version of that doc.
 
 1. **Project llmdoc**: `must/` rules, `reference/` conventions, `architecture/` invariants, and the `guides/` mapped to the touched subsystems via `must/doc-routing.md` and `llmdoc/index.md`. When the routing table carries code-path globs, resolve the touched subsystems deterministically: a routing row applies when any changed path matches one of its globs (`git diff --name-only ... -- ":(glob)<glob>"`).
 2. **Team baseline**. A baseline is declared when `llmdoc/must/team-standards.md` exists AND carries the machine-readable `- team-baseline-path:` line. When declared, read the baseline conventions and checklists relevant to the diff.
@@ -46,7 +46,7 @@ Run in order; later passes reuse earlier evidence:
 1. **Native pass** over the diff: bugs, correctness, concurrency, error handling, security, tests. Normal judgment.
 2. **Compliance pass**: for each changed file, check the resolved rule set. Cite every finding (`<rule file> §<section>` or rule ID). Do not flag rules that plainly do not apply to the touched code.
 3. **Checklist pass**: when domain or otherwise gated code changed and an applicable checklist exists (team change checklist, project-specific checklist items), evaluate each applicable item and report pass / fail / not-applicable per item ID.
-4. **Doc-impact pass**: does the change contradict a stable llmdoc claim, or introduce knowledge worth persisting? Report whether `/llmdoc:update` is warranted and name the impacted docs. Doc defects found while reviewing are reported here as triage input, not fixed.
+4. **Doc-impact pass**: does the change contradict a stable llmdoc claim, or introduce knowledge worth persisting? Report whether `/llmdoc:update` is warranted and name the impacted docs. Doc defects found while reviewing are reported here as triage input, not fixed. With `.llmdoc.conf`, a change set that edits a translated mirror without the matching primary edit is a doc-impact signal: mirrors are derived, so the fact belongs in the primary and the mirror edit will be reported as hand-edited.
 
 ## Output
 

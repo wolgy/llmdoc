@@ -11,6 +11,25 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.5.0-team.1 — 2026-12-02
+
+### Added: translated doc mirrors — one primary root, any number of languages
+
+A project can now keep llmdoc in one language and publish translated copies for people who work in another. An optional, tracked `.llmdoc.conf` at the repository root declares one **primary** doc root (`primary: llmdoc zh-CN`) and zero or more **mirrors** (`mirror: llmdoc-en en [auto|manual|off]`), plus a default sync mode and a default read language. Any language can be primary; with no `mirror` line nothing is translated; with no file at all, behavior is exactly as before (verified byte-identical hook output).
+
+- **One direction.** Knowledge is written only to the primary, in the primary language, even in a session that reads a mirror. `recorder` never touches a mirror; the new `translator` agent (Claude `agents/translator.md`, Codex `llmdoc_translator`) is the only writer of mirror docs. `state/` and `memory/` exist only in the primary. Rationale: two editable copies of the same facts drift with no referee.
+- **Per-person read root.** Each person sets `LLMDOC_LANG` outside the repository (Claude Code `.claude/settings.local.json` env, or the shell for Codex). The SessionStart hook loads that root's startup pack, names it in every lifecycle message, and tells mirror readers to write only to the primary.
+- **Deterministic staleness.** Each mirror keeps `state/mirror.md`, a manifest of the git blob hash of every source and translation. States: `ok`, `missing`, `stale`, `edited` (hand-edited mirror), `stale-edited`, `orphan`. Mirror readers are sent to the primary version of any doc that is behind; primary readers see how far each mirror lags.
+- **New `/llmdoc:translate`** (`llmdoc-translate` in Codex): first-time generation, refresh, repair, and `--full` retranslation. It translates only stale or missing files, deletes orphans, reports hand edits instead of overwriting them, lints every translation, records the manifest, and asks before runs over about 20 files. `--dry-run` reports the plan.
+- **`/llmdoc:update` refreshes `auto` mirrors** as a new final step (step 9), after the watermark step and independent of it. `--no-translate` skips the refresh. A failed refresh never rolls back the primary or the watermark; it caps the result at `incomplete`, and the next refresh picks up the remainder from the hashes. The loop-breaker now excludes every doc root and `.llmdoc.conf`, so a translation commit is doc-only.
+- **Init, team-init, prune, review.** `init`/`team-init` ask for the primary language and mirrors, write `.llmdoc.conf`, and generate `auto` mirrors after acceptance. `prune` reports mirror hand edits, orphans, lag, and per-mirror startup budgets, and never edits a mirror. `review` reads rules from the session's read root but cites primary paths, and flags edits to a mirror that have no matching primary edit.
+- **Translation rules.** Paths, link targets, code, identifiers, routing globs, and `- key:` lines stay verbatim. Doc-root paths are rewritten to the mirror, except `state/` and `memory/`, which keep pointing at the primary. Team-baseline links are untouched: the baseline's language comes from its own checkout (for example an `en` branch).
+- **Helper script** `skills/llmdoc/scripts/llmdoc-lang.sh` holds every deterministic step (`resolve`, `pathspecs`, `status`, `record`, `lint`). `verify-lifecycle-hooks.sh` now also builds a zh/en fixture and checks resolution, staleness, and the hook's language lines.
+
+Contract: `skills/llmdoc/references/languages.md`.
+
+Migration: none required. To add a mirror to an existing project, add `.llmdoc.conf`, run `/llmdoc:translate` (the first run translates the whole tree, so it asks first), and have mirror readers set `LLMDOC_LANG`. Update the project's `CLAUDE.md`/`AGENTS.md` if they hard-code `llmdoc/index.md` as the entry point: point them at the doc root named in the SessionStart message.
+
 ## 2.4.0-team.5 — 2026-11-02
 
 ### Fixed: review findings collapsed to one-liners under a concise output style (found in oc-app)
