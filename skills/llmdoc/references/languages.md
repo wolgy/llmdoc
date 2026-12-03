@@ -10,7 +10,7 @@ A project may keep its llmdoc in one language and publish translated copies for 
 
 Why only one direction: two editable copies of the same facts drift apart with no referee. Deriving mirrors from the primary keeps every claim checkable against one source, and content hashes make mirror freshness a deterministic fact instead of a judgment.
 
-## Configuration: `.llmdoc.conf` (tracked, repository root)
+## Configuration: `.llmdoc.conf` (repository root, tracked or local)
 
 ```
 # llmdoc language configuration
@@ -33,6 +33,8 @@ default-read: zh-CN            # language a session reads when LLMDOC_LANG is un
 
 `.llmdoc.conf` is configuration, not knowledge: never index it, never add it to `startup.md` or `must/`. `init`/`team-init` write it when the user asks for a language setup; afterwards humans edit it.
 
+The file may be committed or kept untracked (git-ignored, per person). Either works, because every recorded mirror also describes itself: its manifest header (`<mirror>/state/mirror.md`) names the source root, the source language, the mirror language, and the sync mode. Without `.llmdoc.conf`, the helper discovers mirrors from those manifests in top-level directories (`config=discovered`), so drift checks, the update loop-breaker, `auto` refresh, and `LLMDOC_LANG` behave the same for every teammate. The config is needed only to declare a mirror before its first translation, to change a mirror's sync mode (re-record afterwards), or to set `default-read`. When it exists, it wins over the manifests.
+
 ## Read root: `LLMDOC_LANG` (per person, untracked)
 
 Which language a person's sessions read is a personal choice, like any other machine-local setting. Set it outside the repository:
@@ -45,7 +47,7 @@ Resolution (case-insensitive language match):
 1. `LLMDOC_LANG`, else `default-read`, else the primary.
 2. Primary language → the primary.
 3. A configured mirror whose `index.md` exists → that mirror.
-4. A configured mirror not generated yet, or a language not configured → the primary, with a one-line note in the SessionStart message.
+4. A configured mirror not generated yet, or a language with no mirror → the primary, with a one-line note in the SessionStart message.
 
 The SessionStart hook resolves the read root and names it in every lifecycle message. **The directory that message names is the read root for the whole session**: wherever an llmdoc contract says "read `llmdoc/index.md`" or "grep `llmdoc/`", a mirror reader uses the mirror directory instead.
 
@@ -62,7 +64,7 @@ Every file under the primary except `state/` and `memory/`, at the same relative
 
 ## Mirror manifest and staleness
 
-`<mirror>/state/mirror.md` records, for each mirrored path, the git blob hash of the primary file it was translated from and of the mirror file as written. `llmdoc-lang.sh status <mirror>` compares these hashes with the files on disk:
+`<mirror>/state/mirror.md` has a header (`- source:`, `- source-lang:`, `- lang:`, `- sync:`, copied from the configuration at record time) and records, for each mirrored path, the git blob hash of the primary file it was translated from and of the mirror file as written. `llmdoc-lang.sh status <mirror>` compares these hashes with the files on disk:
 
 | State | Meaning | Action |
 |---|---|---|
@@ -79,10 +81,29 @@ A mirror reader is never sent to a stale translation. The SessionStart message l
 
 ## Translation rules
 
-Translate prose, headings, and table cells written as prose. Keep these exactly as they are:
+A mirror is a **dense, faithful** rendering, not a word-for-word one. Every fact survives; the wording is as short as the target language allows. Agents read these docs at every cold start, so each byte costs every session.
+
+Keep every fact:
+
+- every claim, condition, exception, and list item; nothing merged away, nothing added
+- qualifiers and negations exactly as strong as the source (only / never / always / must / should / not / unless / same-period); a hedge stays a hedge (`code inference`, `pending confirmation`, `known deviation`). Compression most often loses these: a scope line ("this doc covers only X") keeps its "only", an expected baseline keeps its "should", and an arrow or colon never stands in for "must"
+- every number as digits (error codes, state values, limits, counts, dates), never spelled out
+- causal and ordering words that carry meaning (because, before, then, otherwise)
+
+Write it densely:
+
+- technical register: drop filler, connective padding, and restated subjects; prefer a noun phrase or fragment to a full sentence when nothing is lost; use `→`, `/`, `=`, `≠` where the source does or where they replace a clause
+- headings: short noun phrases
+- no explanatory additions; pick words that cannot be misread in the domain (a determination is a "check", not a "test"; a sequence is a "sequence", not an "order", in an order domain)
+- literal strings stay in the source language, verbatim, followed by a short gloss in parentheses: log text, UI text, error and response messages, and keys into files that are not mirrored (a `memory/doc-gaps.md` entry title). Readers and tools match on these exact strings
+- an inline code span that contains source-language text stays verbatim and gets a short gloss in parentheses right after it, so a reader of the mirror language can parse it
+- otherwise keep the original-language term in parentheses only when readers grep for it; not for ordinary domain terms
+- reuse the mirror's established translation for every recurring term
+
+Keep these exactly as they are:
 
 - file and directory names, link targets, anchors, and URLs
-- code, identifiers, and glob patterns in code blocks and inline code (the routing table's `Code paths` column above all). Natural-language comments and annotations inside a code block (a `#` comment, a note beside a directory tree) are prose: translate them and keep the code on the same line unchanged
+- code, identifiers, and glob patterns in code blocks and inline code (the routing table's `Code paths` column above all); an inline code span that contains source-language text stays verbatim too. Natural-language comments and annotations inside a code block (a `#` comment, a note beside a directory tree) are prose: translate them and keep the code on the same line unchanged
 - machine-readable lines such as `- team-baseline-path: <path>` (the key and the value)
 - markdown structure: the same headings, list nesting, table rows and columns, and code fences in the same order
 - result-state words (`success`, `incomplete`, …), category names (`must/`, `guides/`, …), and command names
@@ -92,13 +113,11 @@ Rewrite these:
 - doc-root path tokens: `<primary>/x` becomes `<mirror>/x`, except under `state/` and `memory/`, which keep pointing at the primary because they are not mirrored
 - relative links into `state/` or `memory/`: point them at the primary file (for example `../memory/doc-gaps.md` from `<mirror>/must/a.md` becomes `../../<primary>/memory/doc-gaps.md`)
 
-Leave untouched any path outside the primary, such as a team baseline (`../<baseline>/...`). The baseline's language is chosen by its own checkout, not by this mirror.
+Leave untouched any path outside the primary, such as a team baseline (`../<baseline>/...`) or another repository's docs quoted in a code span. The baseline's language is chosen by its own checkout, not by this mirror.
 
-Section references across docs (`§<heading>`, or a link anchor to a heading) must match the target doc's heading in the mirror. When the target's mirror file already exists, copy its heading text; otherwise translate the heading and report the pair, so the orchestrator can pass it to later batches as a glossary entry and check the references once all files are written.
+A doc's H1 translates that doc's own H1; link text naming another doc translates the link text. Section references across docs (`§<heading>`, or a link anchor to a heading) must match the target doc's heading in the mirror. When the target's mirror file already exists, copy its heading text; otherwise translate the heading and report the pair, so the orchestrator can pass it to later batches as a glossary entry and check the references once all files are written. When retranslating a file, keep its existing mirror headings where the source heading is unchanged, since other docs reference them.
 
-Keep terminology consistent: when a domain term has an established translation in the mirror, reuse it, and keep the original term in parentheses on first use in a doc when that helps search (e.g. `payment callback (支付回调)`). Readers of the mirror grep in the mirror's language, but code identifiers stay searchable in every language.
-
-`llmdoc-lang.sh lint <mirror> <path>...` checks the structural part of these rules: fence, heading, and table-row counts; machine-readable `- key:` lines; links that resolve in the source must resolve in the mirror (errors); inline code spans that did not survive verbatim (warnings). A file that fails lint is not recorded.
+`llmdoc-lang.sh lint <mirror> <path>...` checks the mechanical part of these rules: fence, heading, and table-row counts; machine-readable `- key:` lines; links that resolve in the source must resolve in the mirror (errors); inline code spans that did not survive verbatim, CJK text in an inline code span with no parenthesized gloss after it (a span starting with the primary root passes either verbatim or rewritten, since it may quote another repository's docs), and numbers in source prose missing from the mirror (warnings). A file that fails lint is not recorded. Lint cannot see a dropped qualifier or a merged claim; density never excuses one.
 
 ## Sync triggers
 
@@ -123,7 +142,7 @@ There is no in-place switch. To promote a mirror: bring it fully up to date, swa
 
 `scripts/llmdoc-lang.sh` (in this skill) holds every deterministic step. Run it from the project root, or pass `-C <project-root>`:
 
-- `resolve`: prints the config state, primary, read root, a note, and the mirror list as `key=value` lines
+- `resolve`: prints the config state (`present`, `discovered` from manifests, or `absent`), primary, read root, a note, and the mirror list as `key=value` lines
 - `pathspecs`: git exclude pathspecs for every doc root and `.llmdoc.conf`
 - `status <mirror>`: one `<state> <path>` line per mirrorable path
 - `record <mirror> <path>...`: records blobs after translation; refuses a path whose mirror file is missing, or an orphan whose mirror file still exists

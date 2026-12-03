@@ -23,13 +23,13 @@ Scan tracked `llmdoc/` (honoring `--scope` when given) and report, each finding 
 6. **Dead routing rows**: Subsystem Routing globs that match nothing in the current repository, and rows whose docs no longer exist.
 7. **Startup budget**: current UTF-8 size of `index.md` + `startup.md` + `must/` against the 24 KiB default; name the heaviest contributors when over.
 8. **Stale doc-gaps**: `memory/doc-gaps.md` entries whose closure criteria are met or whose underlying concern no longer applies.
-9. **Translated mirrors** (only with `.llmdoc.conf`): per mirror, from the skill's `scripts/llmdoc-lang.sh status <mirror>` — hand-edited files (`edited`, `stale-edited`; a real fact in one belongs in the primary), `orphan` files, the count of `missing`/`stale` files, mirrors not generated at all, and each mirror's startup-pack size against the budget. Mirror findings are fixed by `/llmdoc:translate`, never by this command.
+9. **Translated mirrors** (only with a language setup (`.llmdoc.conf`, or mirror manifests `llmdoc-lang.sh resolve` discovers)): per mirror, from the skill's `scripts/llmdoc-lang.sh status <mirror>` — hand-edited files (`edited`, `stale-edited`; a real fact in one belongs in the primary), `orphan` files, the count of `missing`/`stale` files, mirrors not generated at all, and each mirror's startup-pack size against the budget. Mirror findings are fixed by `/llmdoc:translate`, never by this command.
 
 Report boundaries:
 
 - `.llmdoc-tmp/` is never counted — its GC belongs to `/llmdoc:update` and `/llmdoc:init`.
 - `llmdoc/state/sync.md` is machine-managed state: never a prune target, never a finding.
-- With `.llmdoc.conf`, `llmdoc/` means the primary root. Findings 1–8 are about the primary only and cite primary paths; translated mirrors appear only under finding 9.
+- With a language setup, `llmdoc/` means the primary root. Findings 1–8 are about the primary only and cite primary paths; translated mirrors appear only under finding 9.
 - The team baseline (when declared) is read-only input. `must/team-standards.md` and `reference/team-overrides.md` are never deletion candidates; a suspicious override row is reported as a finding for `/llmdoc:review` / `/llmdoc:update` to pursue, not touched here.
 
 End the report with the proposed action list and the result state `dry_run` (or `no_change` when there is nothing to prune).

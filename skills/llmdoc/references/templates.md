@@ -69,9 +69,9 @@ Machine-managed commit watermark. Seed at init with `watermark-commit=$(git rev-
 - updated-by: /llmdoc:init (seed)
 ```
 
-## `.llmdoc.conf` (repository root, only when languages are configured)
+## `.llmdoc.conf` (repository root, tracked or git-ignored, only when languages are configured)
 
-Written by `init`/`team-init` when the user declares a primary language or translated mirrors; edited by humans afterwards. Contract: `languages.md`. A mirror's `state/mirror.md` is written only by `scripts/llmdoc-lang.sh record` and has no template.
+Written by `init`/`team-init` when the user declares a primary language or translated mirrors; edited by humans afterwards. It may be committed or kept per person (git-ignored): recorded mirrors are also discovered from their manifests. Contract: `languages.md`. A mirror's `state/mirror.md` is written only by `scripts/llmdoc-lang.sh record` and has no template.
 
 ```
 # llmdoc language configuration (contract: llmdoc skill references/languages.md)

@@ -28,14 +28,14 @@ Then load only the specific extras you need:
 
 - `references/templates.md` for document templates
 - `references/codex-cli-hooks.md` for Codex CLI hook support
-- `references/languages.md` whenever the project root has `.llmdoc.conf`, or the SessionStart message names a read root other than `llmdoc/`
+- `references/languages.md` whenever the project has a language setup (`.llmdoc.conf`, or mirror manifests `llmdoc-lang.sh resolve` discovers), or the SessionStart message names a read root other than `llmdoc/`
 
 After a context compaction, do not read this skill or its references again merely because compaction occurred. Continue from the compact summary and its `LLMDOC_STATE`; use the re-entry rules in `references/operating-protocol.md` when targeted refresh is necessary.
 
 ## Core Rules
 
 - On cold start, read `llmdoc/index.md`, then `llmdoc/startup.md`, then the MUST files it lists.
-- `llmdoc/` in every llmdoc contract means the doc root the SessionStart message names (default `llmdoc/`). A project with `.llmdoc.conf` has one primary root that holds the truth and optional translated mirrors; a session reads its read root but writes knowledge only to the primary (`references/languages.md`).
+- `llmdoc/` in every llmdoc contract means the doc root the SessionStart message names (default `llmdoc/`). A project with a language setup has one primary root that holds the truth and optional translated mirrors; a session reads its read root but writes knowledge only to the primary (`references/languages.md`).
 - Treat context compaction as warm re-entry, not a new run. Do not reload the startup pack or already-loaded task docs unless state or evidence invalidates them.
 - Proactively read relevant `guides/` before non-trivial edits.
 - The main assistant, not `worker`, aligns with the user before non-trivial edits.

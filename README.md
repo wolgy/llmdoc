@@ -123,7 +123,7 @@ The command:
 5. Triages process signals: verifiable doc defects are fixed in the same run, real-but-unfixable ones become `doc-gaps.md` entries with closure criteria, and everything else is discarded — no narrative memory files are written
 6. Updates stable docs and reconciles `llmdoc/memory/doc-gaps.md`
 7. Synchronizes `llmdoc/index.md` and advances the watermark on success
-8. Refreshes `auto` translated mirrors when `.llmdoc.conf` declares any (skip with `--no-translate`); see [Languages](#languages)
+8. Refreshes `auto` translated mirrors when any are configured or recorded (skip with `--no-translate`); see [Languages](#languages)
 
 In normal use, the main assistant should proactively ask whether to run `/llmdoc:update` when the task produced durable knowledge or surfaced doc defects.
 
@@ -161,19 +161,21 @@ It translates only mirror files whose primary source changed (by git blob hash),
 
 ## Languages
 
-A project can keep its llmdoc in one language and publish translated copies for people who work in another. Without `.llmdoc.conf`, nothing changes: the single doc root is `llmdoc/`.
+A project can keep its llmdoc in one language and publish translated copies for people who work in another. Without `.llmdoc.conf` and without a recorded mirror, nothing changes: the single doc root is `llmdoc/`.
 
 ```
-# .llmdoc.conf (tracked, repository root)
+# .llmdoc.conf (repository root; commit it or git-ignore it)
 primary: llmdoc zh-CN        # the truth; the only root knowledge is written to
 mirror: llmdoc-en en         # zero or more; optional per-mirror auto|manual|off
 sync: auto                   # auto = refreshed by every /llmdoc:update; manual = only /llmdoc:translate
 default-read: zh-CN          # what sessions read when LLMDOC_LANG is unset
 ```
 
+- **The config can stay local.** Each mirror's manifest records its source, both languages, and its sync mode, so teammates without `.llmdoc.conf` get the same drift exclusions, `auto` refresh, and `LLMDOC_LANG` behavior. The file is needed only to declare a mirror before its first translation, change a sync mode, or set `default-read`.
 - **One direction.** `recorder` writes only the primary, in the primary language, even in a session that reads a mirror. Mirrors are written only by the translation step, so they never hold a fact the primary lacks. `state/` (the watermark) and `memory/` (`doc-gaps.md`) exist only in the primary.
 - **Each reader picks a language.** Set `LLMDOC_LANG` outside the repository: `.claude/settings.local.json` → `{"env": {"LLMDOC_LANG": "en"}}` in Claude Code, or `export LLMDOC_LANG=en` for Codex. The SessionStart hook loads that root's startup pack and names it in the session context.
 - **Staleness is a fact, not a guess.** `<mirror>/state/mirror.md` records the blob hash of each source and translation. The hook lists mirror docs that are behind the primary and tells the reader to read the primary version of those; primary readers see how far each mirror lags.
+- **Dense, not literal.** A mirror keeps every fact (claims, conditions, qualifiers, negations, every number as digits) but uses the shortest wording the language allows, because agents pay for every byte at each cold start. Lint warns when a number from the source prose is missing.
 - **Translations keep what tools read.** Paths, link targets, code, identifiers, routing globs, and `- key:` lines stay verbatim; doc-root paths are rewritten to the mirror; links to a team baseline are left alone (the baseline's language is chosen by its own checkout, e.g. an `en` branch).
 - **No loops.** Every doc root and `.llmdoc.conf` are excluded from change detection, so a translation commit is doc-only and never triggers another update.
 

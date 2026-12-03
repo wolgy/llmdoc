@@ -16,14 +16,14 @@ fail() {
 assert_contains() {
   value="$1"
   expected="$2"
-  printf '%s' "$value" | grep -F "$expected" >/dev/null \
+  printf '%s' "$value" | grep -F -e "$expected" >/dev/null \
     || fail "expected output to contain: $expected"
 }
 
 assert_not_contains() {
   value="$1"
   unexpected="$2"
-  if printf '%s' "$value" | grep -F "$unexpected" >/dev/null; then
+  if printf '%s' "$value" | grep -F -e "$unexpected" >/dev/null; then
     fail "expected output not to contain: $unexpected"
   fi
 }
@@ -115,6 +115,35 @@ if command -v git >/dev/null 2>&1; then
   if command -v jq >/dev/null 2>&1; then
     printf '%s' "$en_stale" | jq -e . >/dev/null || fail "mirror cold-start output is not valid JSON"
   fi
+
+  # The manifest describes the mirror, so a git-ignored or absent .llmdoc.conf changes nothing.
+  manifest="$(cat "$fixture/llmdoc-en/state/mirror.md")"
+  assert_contains "$manifest" "- source-lang: zh-CN"
+  assert_contains "$manifest" "- sync: auto"
+  mv "$fixture/.llmdoc.conf" "$fixture/.llmdoc.conf.off"
+  discovered="$(bash "$lang_helper" -C "$fixture" resolve)"
+  assert_contains "$discovered" "config=discovered"
+  assert_contains "$discovered" "mirror=llmdoc-en en auto"
+  assert_contains "$(bash "$lang_helper" -C "$fixture" pathspecs)" ":(exclude)llmdoc-en/**"
+  en_noconf="$(CLAUDE_PROJECT_DIR="$fixture" LLMDOC_LANG=en "$session_script" cold)"
+  assert_contains "$en_noconf" "Read llmdoc-en/index.md"
+  assert_contains "$en_noconf" "1 mirror doc(s) are behind the primary"
+  mv "$fixture/.llmdoc.conf.off" "$fixture/.llmdoc.conf"
+
+  # Numbers in source prose must survive translation (a warning, not an error).
+  printf '# 基础\n\n- team-baseline-path: ../base\n- 超时 15 天自动完成，错误码 158\n' > "$fixture/llmdoc/must/basics.md"
+  printf '# Basics\n\n- team-baseline-path: ../base\n- auto-complete after fifteen days, error 158\n' > "$fixture/llmdoc-en/must/basics.md"
+  lint_out="$(bash "$lang_helper" -C "$fixture" lint llmdoc-en must/basics.md)" \
+    || fail "a number-only lint finding must not be an error"
+  assert_contains "$lint_out" "number(s) in source prose missing from the mirror: 15"
+  assert_not_contains "$lint_out" "158"
+
+  # A verbatim code span with CJK text needs a gloss for an English reader.
+  printf '# 基础\n\n- team-baseline-path: ../base\n- 归属 `会话 appId`\n' > "$fixture/llmdoc/must/basics.md"
+  printf '# Basics\n\n- team-baseline-path: ../base\n- owner `会话 appId`\n' > "$fixture/llmdoc-en/must/basics.md"
+  assert_contains "$(bash "$lang_helper" -C "$fixture" lint llmdoc-en must/basics.md)" "1 inline code span(s) with CJK text have no parenthesized gloss"
+  printf '# Basics\n\n- team-baseline-path: ../base\n- owner `会话 appId` (session appId)\n' > "$fixture/llmdoc-en/must/basics.md"
+  assert_not_contains "$(bash "$lang_helper" -C "$fixture" lint llmdoc-en must/basics.md)" "gloss"
 fi
 
 printf 'Lifecycle hook verification passed. fingerprint=%s\n' "$cold_fingerprint"

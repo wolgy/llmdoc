@@ -61,7 +61,7 @@ Not excluded by this rule: architectural facts that build and deploy files happe
 
 ## Doc roots and languages
 
-A project normally has one doc root, `llmdoc/`. With `.llmdoc.conf` it has one **primary** root (the truth, in the primary language, the only place knowledge is written, the sole owner of `state/` and `memory/`) and zero or more **mirrors**: derived translations at the same relative paths, written only by the translation step and tracked by content hash in `<mirror>/state/mirror.md`. Each person picks the root their sessions read with `LLMDOC_LANG`. The full contract (config, read-root resolution, translation rules, staleness states, sync triggers) is `languages.md`.
+A project normally has one doc root, `llmdoc/`. With a language setup (`.llmdoc.conf`, or mirror manifests `llmdoc-lang.sh resolve` discovers) it has one **primary** root (the truth, in the primary language, the only place knowledge is written, the sole owner of `state/` and `memory/`) and zero or more **mirrors**: derived translations at the same relative paths, written only by the translation step and tracked by content hash in `<mirror>/state/mirror.md`. Each person picks the root their sessions read with `LLMDOC_LANG`. The full contract (config, read-root resolution, translation rules, staleness states, sync triggers) is `languages.md`.
 
 ## Team baseline layer
 

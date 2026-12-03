@@ -11,7 +11,7 @@
 - `commands/prune.md`: Contract for the report-first convergence pass — duplicates, fragments, reconstructable content, orphans, dead routing rows, startup budget; applies only with `--apply` or explicit confirmation.
 - `commands/translate.md`: Contract for generating or refreshing translated doc mirrors from the primary root — hash-based staleness, `translator` dispatch, structural lint, manifest record; report-first with `--dry-run`.
 - `skills/llmdoc/SKILL.md`: Core operating skill for llmdoc projects.
-- `skills/llmdoc/references/languages.md`: Multi-language contract — `.llmdoc.conf` (one primary root, optional translated mirrors), per-person `LLMDOC_LANG` read root, write-only-to-primary rule, translation rules, staleness states, sync triggers.
+- `skills/llmdoc/references/languages.md`: Multi-language contract — `.llmdoc.conf` (one primary root, optional translated mirrors; tracked or local, since recorded mirrors are discovered from their manifests), dense-faithful translation rules, per-person `LLMDOC_LANG` read root, write-only-to-primary rule, translation rules, staleness states, sync triggers.
 - `skills/llmdoc/scripts/llmdoc-lang.sh`: Deterministic helper shared by the hooks and workflows — `resolve`, `pathspecs`, `status`, `record`, `lint`.
 - `skills/llmdoc-init/SKILL.md`, `skills/llmdoc-team-init/SKILL.md`, `skills/llmdoc-update/SKILL.md`, `skills/llmdoc-review/SKILL.md`, `skills/llmdoc-prune/SKILL.md`, and `skills/llmdoc-translate/SKILL.md`: Codex-native helper entry skills that mirror `/llmdoc:init`, `/llmdoc:team-init`, `/llmdoc:update`, `/llmdoc:review`, `/llmdoc:prune`, and `/llmdoc:translate`.
 - `hooks/hooks.json`: Bundled plugin hook surface for lifecycle-aware Codex `SessionStart`.

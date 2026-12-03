@@ -123,7 +123,7 @@
 5. 分诊过程信号：能对照当前仓库核实的文档缺陷当场修复；真实但本次修不了的写成带关闭条件的 `doc-gaps.md` 条目；其余丢弃 —— 不写任何叙事性记忆文件
 6. 更新稳定文档，并清账 `llmdoc/memory/doc-gaps.md`
 7. 同步 `llmdoc/index.md`，并在成功后推进水位线
-8. 当 `.llmdoc.conf` 声明了镜像时，刷新 `auto` 翻译镜像（`--no-translate` 可跳过）；见[多语言](#多语言)
+8. 当配置或已记录了镜像时，刷新 `auto` 翻译镜像（`--no-translate` 可跳过）；见[多语言](#多语言)
 
 在日常使用里，如果任务产生了值得长期保留的知识或暴露了文档缺陷，主 assistant 应该主动询问是否现在运行 `/llmdoc:update`。
 
@@ -161,19 +161,21 @@ prune 报告优先：默认运行不改任何东西，以 `dry_run` 结束，列
 
 ## 多语言
 
-项目可以用一种语言维护 llmdoc，同时为使用另一种语言的人发布翻译副本。没有 `.llmdoc.conf` 时一切照旧：唯一的文档根就是 `llmdoc/`。
+项目可以用一种语言维护 llmdoc，同时为使用另一种语言的人发布翻译副本。没有 `.llmdoc.conf` 且没有已记录的镜像时一切照旧：唯一的文档根就是 `llmdoc/`。
 
 ```
-# .llmdoc.conf（纳入版本控制，放在仓库根目录）
+# .llmdoc.conf（仓库根目录；可提交，也可 git-ignore 留在本地）
 primary: llmdoc zh-CN        # 事实来源；知识只写入这个根
 mirror: llmdoc-en en         # 零个或多个；可逐个指定 auto|manual|off
 sync: auto                   # auto = 每次 /llmdoc:update 刷新；manual = 只由 /llmdoc:translate 刷新
 default-read: zh-CN          # 未设置 LLMDOC_LANG 时会话读取的语言
 ```
 
+- **配置可以只留在本地。** 每个镜像的 manifest 记录了来源目录、两种语言和同步方式，所以没有 `.llmdoc.conf` 的队友也会得到同样的漂移排除、`auto` 刷新和 `LLMDOC_LANG` 行为。只有在首次翻译前声明镜像、修改同步方式或设置 `default-read` 时才需要这个文件。
 - **单向派生。** 即使会话读的是镜像，`recorder` 也只用主语言写主文档根。镜像只由翻译步骤写入，因此永远不会出现主文档根没有的事实。`state/`（水位线）和 `memory/`（`doc-gaps.md`）只存在于主文档根。
 - **每个读者自选语言。** 在仓库之外设置 `LLMDOC_LANG`：Claude Code 写在 `.claude/settings.local.json` → `{"env": {"LLMDOC_LANG": "en"}}`，Codex 则 `export LLMDOC_LANG=en`。SessionStart hook 加载对应文档根的 startup pack，并在会话上下文里点名该目录。
 - **是否过期是事实，不靠猜。** `<mirror>/state/mirror.md` 记录每个源文件与译文的 blob 哈希。hook 会列出落后于主文档根的镜像文档，并让读者改读这些文档的主版本；读主文档根的人能看到每个镜像落后多少。
+- **精炼而非直译。** 镜像保留每一条事实（结论、条件、限定词、否定词，数字一律用阿拉伯数字），但用目标语言最短的写法，因为 agent 每次冷启动都要为每个字节付费。源文散文里的数字在译文中缺失时，lint 会告警。
 - **译文保留工具要读的内容。** 路径、链接目标、代码、标识符、路由 glob 和 `- key:` 行原样保留；文档根路径改写为镜像目录；指向团队基线的链接不动（基线的语言由它自己的检出决定，例如 `en` 分支）。
 - **不会循环触发。** 所有文档根和 `.llmdoc.conf` 都被排除在变更检测之外，翻译提交属于纯文档提交，不会再触发 update。
 

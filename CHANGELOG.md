@@ -11,6 +11,20 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.5.0-team.2 — 2026-12-03
+
+### Changed: dense translations, and `.llmdoc.conf` may stay local
+
+- **Dense, faithful translation.** The translation rules (`languages.md`, `translator`, `llmdoc_translator`) no longer ask for a literal rendering. A mirror keeps every claim, condition, exception, qualifier, negation, hedge, and number (always as digits), but uses the shortest wording the target language allows: technical register, fragments where nothing is lost, short noun-phrase headings. The source-language term is kept in parentheses only when readers grep for it (logs, UI text, error messages). Rationale: agents pay for every mirror byte at each cold start, and a literal English rendering of dense Chinese prose ran about 10% over the Chinese pack.
+- **Measured on a 94-doc zh-CN primary.** Mirror size against the literal translation: 689 KB → 624 KB (−9.4%), prose −12.6%, estimated tokens −9.5% (about +6% over the Chinese source, previously +17%). The startup pack shrank less (23,656 → 22,609 bytes, −4.4%) because about half of it is routing globs and paths, which stay verbatim. A claim-by-claim review of 12 docs (about 900 claims) found no high-severity defect in the dense version and 20 low-severity ones, mostly dropped qualifiers and untranslated code spans, now fixed and folded into the rules below. The literal version had 3 high-severity defects: translated log and response strings that callers and log searches match on.
+- **Literals and qualifiers.** Log text, UI text, error and response messages, keys into unmirrored files, and inline code spans containing source-language text stay verbatim with a short gloss in parentheses. Scope lines keep their "only", baselines their "should", and an arrow never replaces "must". Lint warns about a CJK code span with no gloss in a non-CJK mirror.
+- **Number-survival lint.** `llmdoc-lang.sh lint` now warns when a number in the source prose (outside code, inline code, and link targets) is missing from the mirror. It is the cheapest signal of a fact lost to compression; lint still cannot see a dropped qualifier.
+- **Self-describing mirrors.** `record` now writes `- source-lang:` and `- sync:` into the manifest header. Without `.llmdoc.conf`, `llmdoc-lang.sh resolve` discovers mirrors from `*/state/mirror.md` (`config=discovered`), so teammates without the file get the same drift exclusions, update loop-breaker, `auto` refresh, and `LLMDOC_LANG` read root. The file can therefore be committed or git-ignored; it is needed only to declare a mirror before its first translation, change a sync mode, or set `default-read`. Commands, skills, and references now gate on "a language setup" (config or discovered manifests) instead of the file.
+- **Translation details.** A doc's H1 translates its own H1, not the link text other docs use for it; a retranslation keeps existing mirror headings where the source heading is unchanged; another repository's paths quoted in code spans stay untouched.
+- `verify-lifecycle-hooks.sh` covers discovery without the config, the new manifest fields, and the number lint.
+
+Migration: a mirror recorded by 2.5.0-team.1 has no `- sync:` line; discovery treats it as `auto` until the next `record` rewrites the header.
+
 ## 2.5.0-team.1 — 2026-12-02
 
 ### Added: translated doc mirrors — one primary root, any number of languages

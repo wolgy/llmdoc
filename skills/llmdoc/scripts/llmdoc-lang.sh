@@ -5,9 +5,11 @@
 # Contract: skills/llmdoc/references/languages.md
 #
 # Subcommands (project root = git toplevel of $CLAUDE_PROJECT_DIR or $PWD, override with -C <dir>):
-#   resolve                 print key=value lines: config, primary_dir, primary_lang, read_dir,
-#                           read_lang, read_role (primary|mirror), note, and one
-#                           `mirror=<dir> <lang> <sync>` line per configured mirror
+#   resolve                 print key=value lines: config (present|discovered|absent), primary_dir,
+#                           primary_lang, read_dir, read_lang, read_role (primary|mirror), note,
+#                           and one `mirror=<dir> <lang> <sync>` line per mirror. Without
+#                           .llmdoc.conf, mirrors are discovered from <dir>/state/mirror.md
+#                           manifests in top-level directories (config=discovered)
 #   pathspecs               print one git exclude pathspec per line covering every doc root
 #                           and .llmdoc.conf (for "is there source work?" diffs)
 #   status <mirror-dir>     print "<state> <relpath>" per mirrorable path; states:
@@ -17,8 +19,9 @@
 #                           <mirror-dir>/state/mirror.md; a path whose source file is gone is
 #                           dropped from the manifest (delete the mirror file first)
 #   lint <mirror-dir> <relpath>...
-#                           structural check of mirror files against their sources; prints
-#                           "ERROR|WARN <relpath>: <reason>" lines, exits 1 on any ERROR
+#                           structural check of mirror files against their sources, plus a
+#                           number-survival check on prose; prints "ERROR|WARN <relpath>: <reason>"
+#                           lines, exits 1 on any ERROR
 #
 # Requires git for status/record (blob hashes); resolve/pathspecs work without git.
 # Portable to macOS bash 3.2 and BSD awk.
@@ -103,7 +106,39 @@ parse_config() {
     esac
   done < "$conf"
 }
+
+# Without .llmdoc.conf (it may be kept untracked, per person), every recorded mirror still
+# describes itself: its manifest header names the source root, both languages, and the sync
+# mode. Discovery covers top-level directories only.
+manifest_field() {   # file key -> value of "- key: value" in the manifest header
+  awk -v k="$2" '/^\|/ { exit } index($0, "- " k ": ") == 1 { sub(/^- [^:]*: */, ""); print; exit }' "$1"
+}
+
+discover_manifests() {
+  [ -f "$conf" ] && return 0
+  found_source=""
+  for f in "$project_dir"/*/state/mirror.md; do
+    [ -f "$f" ] || continue
+    d="${f%/state/mirror.md}"; d="${d##*/}"
+    src="$(manifest_field "$f" source)"; lang="$(manifest_field "$f" lang)"
+    [ -n "$src" ] && [ -n "$lang" ] && valid_dir "$src" || continue
+    if [ -n "$found_source" ] && [ "$found_source" != "$src" ]; then
+      add_error "mirror manifests disagree on the primary ($found_source vs $src); declare it in $CONF_NAME"
+      continue
+    fi
+    found_source="$src"
+    primary_dir="${src%/}"
+    s_lang="$(manifest_field "$f" source-lang)"
+    [ -z "$s_lang" ] || primary_lang="$s_lang"
+    m_sync="$(manifest_field "$f" sync)"
+    case "$m_sync" in auto|manual|off) ;; *) m_sync="-" ;; esac
+    mirrors="${mirrors}${d} ${lang} ${m_sync}
+"
+    config_state="discovered"
+  done
+}
 parse_config
+discover_manifests
 
 # Resolve per-mirror sync and validate nesting.
 resolved_mirrors=""
@@ -143,7 +178,7 @@ resolve_read() {
   fi
   hit="$(printf '%s' "$mirrors" | awk -v w="$(lower "$want")" 'tolower($2) == w { print $1 " " $2; exit }')"
   if [ -z "$hit" ]; then
-    note="language '$want' is not configured in $CONF_NAME; reading the primary $primary_dir/"
+    note="no '$want' mirror is configured; reading the primary $primary_dir/"
     return 0
   fi
   hit_dir="${hit%% *}"
@@ -164,7 +199,11 @@ require_git() {
 
 require_mirror() {
   [ -n "$1" ] || die "missing mirror dir"
-  [ -n "$(mirror_lang_of "$1")" ] || die "$1 is not a mirror configured in $CONF_NAME"
+  [ -n "$(mirror_lang_of "$1")" ] || die "$1 is not a configured mirror (declare it in $CONF_NAME; recorded mirrors are also discovered from their manifest)"
+}
+
+mirror_sync_of() {
+  printf '%s' "$mirrors" | awk -v d="$1" '$1 == d { print $3; exit }'
 }
 
 # Mirrorable source paths: every file under the primary root except state/ and memory/,
@@ -277,7 +316,9 @@ cmd_record() {
     printf '     Never index, never add to startup.md / MUST. Contract: llmdoc skill references/languages.md. -->\n\n'
     printf -- '- schema: 1\n'
     printf -- '- source: %s\n' "$primary_dir"
+    [ -z "$primary_lang" ] || printf -- '- source-lang: %s\n' "$primary_lang"
     printf -- '- lang: %s\n' "$(mirror_lang_of "$m")"
+    printf -- '- sync: %s\n' "$(mirror_sync_of "$m")"
     printf -- '- recorded-at: %s\n\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     printf '| Path | Source blob | Mirror blob |\n|---|---|---|\n'
     awk -F'\t' '{ printf "| `%s` | `%s` | `%s` |\n", $1, $2, $3 }' "$tmp.rows"
@@ -305,12 +346,23 @@ code_spans() {
   grep -oE '`[^`]+`' "$1" 2>/dev/null | LC_ALL=C sort -u || true
 }
 
+# Numbers written in a file's prose: fenced blocks, inline code, and link targets removed
+# (those are checked verbatim elsewhere). With $2 = all, nothing is removed.
+prose_numbers() {
+  awk -v all="${2:-}" '
+    /^[[:space:]]*```/ { fence = !fence; if (all == "") next }
+    fence && all == "" { next }
+    { if (all == "") { gsub(/`[^`]*`/, ""); gsub(/\]\([^)]*\)/, "]") } print }' "$1" \
+    | grep -oE '[0-9]+([.:][0-9]+)*' | LC_ALL=C sort -u || true
+}
+
 cmd_lint() {
   m="${1:-}"
   require_mirror "$m"
   shift
   [ $# -gt 0 ] || die "lint needs at least one relpath"
   errors=0
+  case "$(lower "$(mirror_lang_of "$m")")" in zh*|ja*|ko*) cjk_mirror=1 ;; *) cjk_mirror=0 ;; esac
   tmp="${TMPDIR:-/tmp}/llmdoc-lang-lint.$$"
   set -f
   for p in "$@"; do
@@ -342,11 +394,24 @@ cmd_lint() {
     [ "$src_ok" -le "$mir_ok" ] || { printf 'ERROR %s: %s resolving link(s) in source vs %s in mirror\n' "$p" "$src_ok" "$mir_ok"; errors=1; }
     # Code spans should survive verbatim, except doc-root path prefixes rewritten to the mirror
     # (state/ and memory/ are never mirrored, so those keep pointing at the primary).
+    # A span naming the primary root may also stay verbatim: it can quote another repository's
+    # docs (same root name), which must not be rewritten.
     code_spans "$t" > "$tmp.t"
-    missing="$(code_spans "$s" \
+    missing="$(code_spans "$s" | LC_ALL=C comm -23 - "$tmp.t" \
       | sed -e "s|^\`$primary_dir/|\`$m/|" -e "s|^\`$m/state/|\`$primary_dir/state/|" -e "s|^\`$m/memory/|\`$primary_dir/memory/|" \
       | LC_ALL=C sort -u | LC_ALL=C comm -23 - "$tmp.t" | grep -c . || true)"
     [ "$missing" = 0 ] || printf 'WARN %s: %s code span(s) from the source are not verbatim in the mirror\n' "$p" "$missing"
+    # Facts carried by numbers (error codes, states, limits, counts) must survive translation.
+    prose_numbers "$t" all > "$tmp.t"
+    lost="$(prose_numbers "$s" | LC_ALL=C comm -23 - "$tmp.t" | tr '\n' ' ' | sed 's/ $//')"
+    [ -z "$lost" ] || printf 'WARN %s: number(s) in source prose missing from the mirror: %s\n' "$p" "$lost"
+    # A verbatim span carrying CJK text is opaque to a non-CJK reader: it needs a gloss after it.
+    if [ "$cjk_mirror" -eq 0 ] && command -v perl >/dev/null 2>&1; then
+      bare="$(perl -CSD -ne 'if (/^\s*```/) { $f = !$f; next } next if $f;
+        while (/`([^`]+)`(\s*\()?/g) { $n++ if !defined $2 && $1 =~ /[\x{3040}-\x{30ff}\x{3400}-\x{9fff}\x{ac00}-\x{d7af}]/ }
+        END { print $n + 0 }' "$t" 2>/dev/null || echo 0)"
+      [ "$bare" = 0 ] || printf 'WARN %s: %s inline code span(s) with CJK text have no parenthesized gloss\n' "$p" "$bare"
+    fi
   done
   set +f
   rm -f "$tmp.t"

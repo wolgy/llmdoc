@@ -16,7 +16,7 @@ Read flags from `$ARGUMENTS` / the user message: `[<lang|mirror-dir> ...] [--ful
 
 ## Workflow
 
-1. Resolve: `LANG_SH resolve`. No config or no `mirror=` lines → `no_change`, with a hint on declaring mirrors in `.llmdoc.conf`. `config_errors=` → `failed`, naming the errors. Targets: the mirrors named in the arguments (by language or directory), else every `auto`/`manual` mirror; an `off` mirror only when named.
+1. Resolve: `LANG_SH resolve`. No `mirror=` lines (no config, no recorded manifest) → `no_change`, with a hint on declaring mirrors in `.llmdoc.conf`. `config_errors=` → `failed`, naming the errors. Targets: the mirrors named in the arguments (by language or directory), else every `auto`/`manual` mirror; an `off` mirror only when named.
 2. Plan per target from `LANG_SH status <mirror>`:
    - `missing`/`stale` → translate
    - `orphan` → delete the mirror file

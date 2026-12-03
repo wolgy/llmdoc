@@ -26,9 +26,9 @@ Scan tracked `llmdoc/` (honoring `--scope`) and report, each finding with action
 6. **Dead routing rows** — globs matching nothing, or rows whose docs no longer exist.
 7. **Startup budget** — `index.md` + `startup.md` + `must/` UTF-8 size vs the 24 KiB default; heaviest contributors when over.
 8. **Stale doc-gaps** — entries whose closure criteria are met or whose concern no longer applies.
-9. **Translated mirrors** (only with `.llmdoc.conf`) — per mirror from the `llmdoc` skill's `scripts/llmdoc-lang.sh status <mirror>`: hand-edited files (`edited`, `stale-edited`; a real fact belongs in the primary), `orphan` files, the `missing`/`stale` count, mirrors not generated, and each mirror's startup-pack size against the budget. Fixed by `llmdoc-translate`, never by prune.
+9. **Translated mirrors** (only with a language setup (`.llmdoc.conf`, or mirror manifests `llmdoc-lang.sh resolve` discovers)) — per mirror from the `llmdoc` skill's `scripts/llmdoc-lang.sh status <mirror>`: hand-edited files (`edited`, `stale-edited`; a real fact belongs in the primary), `orphan` files, the `missing`/`stale` count, mirrors not generated, and each mirror's startup-pack size against the budget. Fixed by `llmdoc-translate`, never by prune.
 
-With `.llmdoc.conf`, `llmdoc/` means the primary root: findings 1–8 cover the primary only and cite primary paths; mirrors appear only under finding 9.
+With a language setup, `llmdoc/` means the primary root: findings 1–8 cover the primary only and cite primary paths; mirrors appear only under finding 9.
 
 Boundaries: `.llmdoc-tmp/` is never counted (its GC belongs to update/init); `llmdoc/state/sync.md` is never a target; the team baseline is read-only, and `must/team-standards.md` / `reference/team-overrides.md` are never deletion candidates — a suspicious override row is reported for review/update to pursue, not touched here.
 

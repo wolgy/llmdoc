@@ -12,7 +12,7 @@ The contract, including configuration, translation rules, and manifest states, i
 ## Actions
 
 1. Resolve the configuration.
-   - Run `LANG_SH resolve`. With `config=absent`, or with no `mirror=` lines, report `no_change` and explain how to declare mirrors in `.llmdoc.conf`. With `config_errors=`, report `failed` and name the errors; do not guess around a broken config.
+   - Run `LANG_SH resolve`. With no `mirror=` lines (no `.llmdoc.conf` and no recorded mirror manifest), report `no_change` and explain how to declare mirrors in `.llmdoc.conf`; after the first recording, a mirror's manifest describes it even without the config. With `config_errors=`, report `failed` and name the errors; do not guess around a broken config.
    - Targets: the mirrors named in `$ARGUMENTS` (by language or directory). With no argument, every mirror whose sync is `auto` or `manual`. An `off` mirror is processed only when named explicitly.
 
 2. Plan per target from `LANG_SH status <mirror>`.
