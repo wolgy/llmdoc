@@ -11,6 +11,15 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.5.0-team.4 — 2026-12-08
+
+### Changed: `/llmdoc:review` reviews the change set only
+
+- **The doc-impact pass is removed.** Review no longer reports whether llmdoc is up to date with the change, no longer recommends `/llmdoc:update`, and no longer lists doc defects (`D1, D2, …`). It reads llmdoc only as the rule source for the compliance pass. The report has three sections: native findings, compliance findings, checklist results.
+- A malformed team-baseline declaration is now stated in the opening line of the report (it still marks the compliance pass incomplete) instead of under Doc impact.
+- Review no longer flags a translated mirror edited without its primary; `/llmdoc:translate` and `/llmdoc:prune` already report hand-edited mirror files.
+- `/llmdoc:update` signal triage no longer lists review doc defects as a source.
+
 ## 2.5.0-team.3 — 2026-12-08
 
 ### Changed: `/llmdoc:update` converges as it writes

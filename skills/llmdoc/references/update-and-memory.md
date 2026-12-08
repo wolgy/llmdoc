@@ -116,7 +116,6 @@ llmdoc deliberately stores no narrative process memory. A stable-doc claim is fa
 Signal sources worth checking at triage time:
 
 - worker `Process Signals` handoffs
-- doc defects reported by `/llmdoc:review` (its Doc impact section hands them off for triage)
 - failed commands, tests, permission denials, retry loops
 - user corrections and redirections
 - rework: files edited repeatedly for the same goal, reverts visible in git history

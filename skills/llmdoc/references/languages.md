@@ -131,7 +131,7 @@ A failed or partial mirror refresh never undoes or blocks the primary update. It
 
 - Change detection: every "is there source work?" diff excludes all doc roots and `.llmdoc.conf` (`llmdoc-lang.sh pathspecs`). A translation commit is doc-only and is fast-forwarded by the update loop-breaker like any other doc commit.
 - Startup budget: measured per read root. Text length differs by language, so check the budget of each mirror as well as the primary.
-- `/llmdoc:review`: rule sources are read from the read root, but findings cite primary paths. A change set that edits a mirror without a matching primary edit is a doc-impact finding.
+- `/llmdoc:review`: rule sources are read from the read root, but findings cite primary paths. Review does not check mirrors; a hand-edited mirror file is reported by `/llmdoc:translate` and `/llmdoc:prune`.
 - `/llmdoc:prune`: reports `edited`, `stale-edited`, and `orphan` mirror files, plus mirrors that are not generated. It never edits a mirror; applying a prune changes the primary and leaves the mirror refresh to the sync triggers.
 
 ## Changing the primary language

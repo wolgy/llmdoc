@@ -10,6 +10,15 @@
 
 [English](CHANGELOG.md)
 
+## 2.5.0-team.4 — 2026-12-08
+
+### 变更:`/llmdoc:review` 只审变更集
+
+- **移除文档影响 pass。** review 不再报告 llmdoc 是否已随变更更新，不再建议运行 `/llmdoc:update`，也不再列出文档缺陷（`D1, D2, …`）。它只把 llmdoc 当作规范遵从 pass 的规约来源。报告只有三部分：原生 finding、遵从 finding、清单结果。
+- 团队基线声明格式错误时，改为在报告首行说明（遵从 pass 仍标记为未完成），不再放在文档影响一节。
+- review 不再标记“改了翻译镜像却没改主文档”；`/llmdoc:translate` 和 `/llmdoc:prune` 已经会报告被人工改过的镜像文件。
+- `/llmdoc:update` 的信号分诊不再把 review 的文档缺陷列为来源。
+
 ## 2.5.0-team.3 — 2026-12-08
 
 ### 变更:`/llmdoc:update` 边写边收敛

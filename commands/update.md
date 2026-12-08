@@ -128,7 +128,7 @@ Self-authored test: a commit is self-authored when its author email (`git log -1
    - Prefer targeted questions over broad repo scans.
 
 5. Triage process signals before updating stable docs.
-   - Collect the signals while they are fresh: worker `Process Signals` handoffs, doc defects reported by `/llmdoc:review`, failed commands or tests, user corrections, rework, and doc claims contradicted by evidence.
+   - Collect the signals while they are fresh: worker `Process Signals` handoffs, failed commands or tests, user corrections, rework, and doc claims contradicted by evidence.
    - Route every signal to exactly one exit:
      - **fix now**: the signal traces to a stable-doc defect (wrong claim, missing routing, ambiguous contract) that is verifiable against the current repository — fold the fix into step 6.
      - **doc-gap**: real but not fixable in this run — add an actionable entry with closure criteria to `llmdoc/memory/doc-gaps.md`.
