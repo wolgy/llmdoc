@@ -11,6 +11,20 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.5.0-team.3 — 2026-12-08
+
+### Changed: `/llmdoc:update` converges as it writes
+
+Before this release the stable knowledge gate was a reference section that the update workflow never applied: step 6 said to update impacted docs, create new ones, and "split aggressively instead of appending", so each run added text and `/llmdoc:prune` removed it later. The write rules now bind update itself.
+
+- **New "Write discipline" section** in `doc-structure.md`, next to the stable knowledge gate. No write is the default. Each candidate claim is gated separately, and a rejected one is dropped, not recorded as a doc-gap. A claim is rewritten in the doc that owns it; a section, a dated or "now / previously" note, or a second statement of the same fact is never appended. A new doc is created only for a concept or workflow that no doc owns. Each doc that gets a prose edit is also cleaned of content that fails the gate, is obsolete, or repeats another doc; docs that verify unchanged stay untouched.
+- **Growth is measured.** Update records the tracked doc byte size before step 6 and after step 7, removes any addition it cannot justify as expensive to reconstruct, and reports the delta, the reason for each net addition, and the content it removed.
+- **Splitting no longer adds mass.** "Split aggressively" is replaced by: split only a doc that holds more than one concept or workflow, after deleting what fails the gate; a split moves text and adds none.
+- **Same rules on every surface**: `commands/update.md`, `skills/llmdoc-update/SKILL.md`, `agents/recorder.md`, `.codex/agents/llmdoc-recorder.toml`. Investigator "Promotion Notes" are candidates that `recorder` gates again.
+- **`/llmdoc:prune` is narrower.** It covers what a range-scoped update cannot see: overlap between docs no recent range touched, orphans, dead routing rows, and docs written before this release. Needing it after every few updates is a signal that update is writing too much.
+
+Migration: none. Docs written by earlier versions are not cleaned until an update edits them or `/llmdoc:prune` runs.
+
 ## 2.5.0-team.2 — 2026-12-03
 
 ### Changed: dense translations, and `.llmdoc.conf` may stay local

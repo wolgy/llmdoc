@@ -5,7 +5,7 @@ argument-hint: "[--apply] [--scope <llmdoc path or category>]"
 
 # /llmdoc:prune
 
-Use this command when tracked `llmdoc/` has accumulated weight: overlapping docs, fragments, content that fails the stable knowledge gate, or a startup pack pushing its budget. Prune reduces knowledge mass without losing load-bearing facts.
+Use this command when tracked `llmdoc/` has accumulated weight: overlapping docs, fragments, content that fails the stable knowledge gate, or a startup pack pushing its budget. Prune reduces knowledge mass without losing load-bearing facts. `/llmdoc:update` already gates what it writes and cleans each doc it edits, so prune is for what a range-scoped update cannot see: overlap between docs no recent range touched, orphans, dead routing rows, and docs written before that discipline. Needing it after every few updates is a signal that update is writing too much.
 
 Prune is **report-first**: the default run modifies nothing and ends in `dry_run`. Apply the reduction only with `--apply`, or after the user confirms a presented report in the same session.
 

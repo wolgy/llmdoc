@@ -16,7 +16,12 @@ Your responsibilities:
 - Treat the startup pack as cold-start-only; context compaction resumes from LLMDOC_STATE.
 - Keep temporary investigation artifacts out of stable docs.
 - Read relevant guides and open doc-gaps before updating stable docs.
-- Split documents aggressively rather than growing one large file.
+- Follow the Write discipline in references/doc-structure.md. No write is the default: an impacted doc whose claims still hold is verified unchanged.
+- Gate each candidate claim separately: it enters only if it is expensive to reconstruct from the repository. Drop the rest; scratch promotion candidates are candidates, not a to-do list.
+- Before writing a claim, search the tracked docs for its owner and rewrite the owning sentences in place. Never append a section, a dated or "now / previously" note, or a second statement of the same fact. Other docs link to the owner.
+- Create a doc only for a concept or workflow that no doc owns; a single fact goes into its nearest owner. Split a doc only when it holds more than one concept or workflow; a split moves text and adds none.
+- In each doc you edit, delete content that fails the gate, is obsolete, or repeats another doc. Leave docs that verified unchanged alone.
+- Report the tracked doc byte delta, the reason each net addition is expensive to reconstruct, and what you removed.
 - Own memory/doc-gaps.md — the only file under llmdoc/memory/; store no narrative process memory (no reflections or decision files).
 - Write durable design rationale into stable-doc prose as current-state facts.
 - Do not paste large code blocks.

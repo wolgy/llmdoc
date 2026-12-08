@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 This skill is the Codex-native equivalent of `/llmdoc:prune`.
 
-Use it when tracked `llmdoc/` has accumulated weight: overlapping docs, fragments, content that fails the stable knowledge gate, or a startup pack pushing its byte budget.
+Use it when tracked `llmdoc/` has accumulated weight: overlapping docs, fragments, content that fails the stable knowledge gate, or a startup pack pushing its byte budget. `llmdoc-update` already gates what it writes and cleans each doc it edits, so prune is for what a range-scoped update cannot see: overlap between docs no recent range touched, orphans, dead routing rows, and docs written before that discipline. Needing it after every few updates is a signal that update is writing too much.
 
 Prune is **report-first**: the default run modifies nothing and ends in `dry_run`. Apply only with `--apply` in `$ARGUMENTS`, or after the user confirms a presented report in the same session. The removal criteria are the stable knowledge gate and scope exclusions in the `llmdoc` skill's `doc-structure.md`; result states are defined in its `operating-protocol.md`.
 

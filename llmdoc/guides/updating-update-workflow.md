@@ -33,3 +33,4 @@
 - Treating `.llmdoc-tmp/` as durable project memory because reports persist locally.
 - Writing narrative memory files instead of triaging process signals into doc fixes, doc-gaps, or the trash.
 - Adding volatile counts or raw inventory to stable docs instead of checking them on demand.
+- Changing the write rules in only one place: the Write discipline in `skills/llmdoc/references/doc-structure.md` is the full rule, and `commands/update.md` step 6, `skills/llmdoc-update/SKILL.md`, `agents/recorder.md`, and `.codex/agents/llmdoc-recorder.toml` each carry a short form of it.

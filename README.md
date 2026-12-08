@@ -121,7 +121,7 @@ The command:
 3. Chooses an update mode from range size, authorship, and risk
 4. Investigates impacted concepts only when the selected mode requires it
 5. Triages process signals: verifiable doc defects are fixed in the same run, real-but-unfixable ones become `doc-gaps.md` entries with closure criteria, and everything else is discarded — no narrative memory files are written
-6. Updates stable docs and reconciles `llmdoc/memory/doc-gaps.md`
+6. Updates stable docs and reconciles `llmdoc/memory/doc-gaps.md`. Writing nothing is the default: each candidate claim must pass the stable knowledge gate, it is rewritten in the doc that owns it instead of appended, each edited doc is cleaned of content that fails the gate, and the run reports the tracked doc byte delta with a reason for each net addition
 7. Synchronizes `llmdoc/index.md` and advances the watermark on success
 8. Refreshes `auto` translated mirrors when any are configured or recorded (skip with `--no-translate`); see [Languages](#languages)
 
@@ -143,7 +143,7 @@ Every compliance finding must cite the written rule it violates (file + section,
 
 ### `/llmdoc:prune`
 
-Use `/llmdoc:prune` when tracked `llmdoc/` has accumulated weight: overlapping docs, fragments, content that fails the stable knowledge gate, or a startup pack pushing its byte budget.
+Use `/llmdoc:prune` when tracked `llmdoc/` has accumulated weight: overlapping docs, fragments, content that fails the stable knowledge gate, or a startup pack pushing its byte budget. `/llmdoc:update` keeps the docs it edits converged, so prune is for what a range-scoped update cannot see: overlap between untouched docs, orphans, dead routing rows, and docs written before 2.5.0-team.3.
 
 In Claude Code, this is a command.
 In Codex, use the helper skill `llmdoc-prune` for the equivalent workflow.

@@ -1,6 +1,6 @@
 ---
 name: recorder
-description: "Maintains stable llmdoc documents and the doc index. Splits documents aggressively and keeps startup docs small."
+description: "Maintains stable llmdoc documents and the doc index. Writes only what is expensive to reconstruct, edits in place, and keeps startup docs small."
 tools: Read, Glob, Grep, Bash, Write, Edit
 model: inherit
 color: green
@@ -22,6 +22,15 @@ When invoked:
 6. During `/llmdoc:init`, prefer a small number of deep core docs before expanding into many narrower docs.
 7. Update the touched documents and synchronize `llmdoc/index.md`.
 8. Report every file you created, updated, or deleted.
+
+Write discipline (full rule: `skills/llmdoc/references/doc-structure.md`):
+
+- No write is the default. An impacted doc whose claims still hold is reported as verified unchanged.
+- Gate each candidate claim separately: it enters only if it is expensive to reconstruct from the repository. Drop the rest; scratch promotion candidates are candidates, not a to-do list.
+- Before writing a claim, search the tracked docs for its owner and rewrite the owning sentences in place. Never append a section, a dated or "now / previously" note, or a second statement of the same fact. Other docs link to the owner.
+- Create a doc only for a concept or workflow that no doc owns; a single fact goes into its nearest owner.
+- In each doc you edit, delete content that fails the gate, is obsolete, or repeats another doc. Leave docs that verified unchanged alone.
+- Report the tracked doc byte delta, the reason each net addition is expensive to reconstruct, and what you removed.
 
 Consistency rules:
 
@@ -82,7 +91,7 @@ Split rules:
 - One ownership boundary or invariant cluster per architecture doc.
 - During init, depth beats premature fragmentation. Prefer 2-3 strong core docs over 10+ shallow ones.
 - If a document grows large only because it is preserving one coherent execution model, invariant set, or contract cluster, keep it intact until a clean split is obvious.
-- If a document exceeds roughly 120 lines, covers more than one workflow, or mixes stable facts with transient notes, split it when doing so improves retrieval without discarding essential reasoning flow.
+- If a document exceeds roughly 120 lines, covers more than one workflow, or mixes stable facts with transient notes, first delete what fails the gate, then split it when doing so improves retrieval without discarding essential reasoning flow. A split moves text; it adds none.
 - Do not promote content into `/must/` unless it is stable, short, and useful on nearly every task.
 - After context compaction, preserve and use `LLMDOC_STATE`; do not replay the startup pack merely because compaction occurred.
 

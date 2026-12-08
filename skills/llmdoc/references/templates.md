@@ -235,7 +235,7 @@ Every deviation from the team baseline is registered here. An unregistered devia
 - Working conclusions for init or update.
 
 ## Promotion Notes
-- What should become stable docs.
+- Candidates for stable docs: only claims that are expensive to reconstruct from the repository, each with its owning doc. `recorder` gates them again.
 - What should stay temporary and be deleted later.
 
 ## Gaps

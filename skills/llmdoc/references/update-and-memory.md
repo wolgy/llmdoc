@@ -8,6 +8,8 @@ Tracked `llmdoc/` docs should describe the current repository. They should be sm
 
 A change-set hit on a doc creates a **review obligation, not a rewrite obligation**: verify the doc against the batch-tip state, and when its claims still hold, record it as verified unchanged — no prose edit. Never invent prose changes to justify an update run; a run whose impacted docs all verify unchanged is still a successful run and still advances the watermark.
 
+When a doc does need an edit, the Write discipline in `doc-structure.md` applies: gate each candidate claim, rewrite its owner in place instead of appending, clean the doc being edited, and report the tracked doc byte delta. An update keeps the docs converged as it goes; `/llmdoc:prune` handles only what a range-scoped run cannot see — overlap between docs the range did not touch, orphans, and dead routing rows.
+
 ## Commit watermark
 
 Change detection is commit-based, anchored on a durable, git-tracked watermark: `llmdoc/state/sync.md`, whose one load-bearing field `watermark-commit` is the last source commit already reflected in `llmdoc/`.
@@ -94,7 +96,7 @@ Prompt the user when any of these are true:
 - project structure, architecture, or ownership boundaries changed
 - a workflow, convention, or invariant became clearer
 - a mistake, failure, or correction pointed at a doc defect
-- new knowledge was discovered that future tasks should reuse
+- new knowledge was discovered that future tasks should reuse and that passes the stable knowledge gate
 - a guide, reference, startup doc, or doc-gap record is stale or missing
 
 Recommended behavior:

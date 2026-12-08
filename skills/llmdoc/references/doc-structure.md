@@ -40,6 +40,17 @@ Not worth writing — cheaply reconstructable on demand:
 
 A doc that fails the gate is maintenance debt: every future update run pays to keep it in sync, and every cold start pays to skip over it. Deleting such a doc is an improvement, not a loss — `/llmdoc:update` and `/llmdoc:prune` both treat cheaply-reconstructable content as removal candidates.
 
+## Write discipline
+
+The gate decides whether a claim may enter a tracked doc. These rules decide how it enters. They bind every write `/llmdoc:update` makes, so the docs converge on each run instead of waiting for a cleanup.
+
+- **No write is the default.** A bug fix, a refactor that keeps its contracts, or new code that follows a documented pattern changes no documented claim and adds none that passes the gate. The correct result is `verified unchanged`.
+- **Gate each candidate claim separately.** A candidate from the diff, the task summary, or an investigator report enters only if it passes the gate. That it is new, true, or was costly to find out is not a reason. A rejected candidate is dropped; it is not a doc-gap.
+- **Find the owner before writing.** Search the tracked docs for the subject of the claim. If a doc owns it, rewrite the owning sentences so they state the new current state. Do not append a section, a dated or "now / previously" note, or a second statement of the fact beside the old one. Put a single fact into its nearest owner. Create a doc only for a concept or workflow that no doc owns.
+- **One owner per claim.** Other docs link to the owner; they do not restate it.
+- **Clean the doc you edit.** A doc that gets a prose edit in this run is also checked against the gate as a whole: delete what fails it, what the range made obsolete, and what repeats another owner. Docs that verify unchanged stay untouched; converging untouched docs is the job of `/llmdoc:prune`.
+- **Account for growth.** Measure the tracked doc bytes before and after the run and report the delta. For each net addition, name the claim and what makes it expensive to reconstruct. An addition that cannot be justified this way is removed before the run ends.
+
 ## Scope exclusions
 
 Some knowledge is real, useful, and still out of scope for llmdoc. Excluding it is a decision, not an omission: it is never recorded as a doc-gap.

@@ -28,6 +28,7 @@
 ## Invariants
 - Stable docs must not describe behavior that no longer exists in the current repository.
 - Stable docs should be smaller than the source they describe or add architectural explanation that source search does not provide quickly.
+- An update converges as it writes, so `/llmdoc:prune` is not its cleanup step: no write is the default, each candidate claim passes the stable knowledge gate separately, a claim is rewritten in its owning doc instead of appended, each edited doc is cleaned, and the run reports the tracked doc byte delta. The rule lives in the Write discipline section of `skills/llmdoc/references/doc-structure.md`; prune covers only what a range-scoped run cannot see.
 - Investigator reports are reusable evidence, not stable memory or source of truth. A file report is reusable only when the current resolved range is a subset of the report's recorded range.
 - No narrative process memory is stored: process signals are triaged into verifiable stable-doc fixes, actionable `doc-gaps.md` entries with closure criteria, or discarded. A narrative about a past task is unfalsifiable against the repository, so it never enters `llmdoc/`.
 - `recorder` reconciles `llmdoc/memory/doc-gaps.md` during non-trivial updates.
