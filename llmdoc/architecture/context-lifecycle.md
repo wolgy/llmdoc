@@ -11,7 +11,7 @@
 
 ## Startup-Pack Contract
 - The startup pack is `llmdoc/index.md` + `llmdoc/startup.md` + files under `llmdoc/must/`, taken from the session's read root. With a language setup the read root may be a translated mirror chosen by `LLMDOC_LANG` (`skills/llmdoc/references/languages.md`); the hook resolves it through `skills/llmdoc/scripts/llmdoc-lang.sh`, names it in every lifecycle message, and fingerprints that root's pack, so switching languages changes the fingerprint. Drift is still measured from the primary's watermark and routing globs, with every doc root and `.llmdoc.conf` excluded from the changed-file count.
-- Without a language setup (no `.llmdoc.conf` and no recorded mirror manifest `*/state/mirror.md`), or when the helper is missing, the hook output is byte-identical to the single-root behavior. The config may be git-ignored: recorded mirrors are discovered from their manifests.
+- Without a language setup (no `.llmdoc.conf` and no recorded mirror manifest `*/state/mirror.md`), or when the helper is missing, the hook output is byte-identical to the single-root behavior. The config may be git-ignored: recorded mirrors are discovered from their manifests, and a linked worktree with no config (none tracked on its branch) reads the main worktree's untracked copy; the hook's language line then names that path.
 - `skills/llmdoc/templates/session-start.sh` fingerprints that pack from a sorted manifest of file digest, byte count, and relative path, then reports the combined UTF-8 byte size.
 - The default startup budget is `24576` bytes (`24 KiB`) through `LLMDOC_STARTUP_MAX_BYTES`.
 - Exceeding the budget is a maintenance signal, not permission to skip required startup context. Shrink MUST docs or add layered routing instead.

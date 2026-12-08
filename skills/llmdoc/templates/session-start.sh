@@ -20,6 +20,7 @@ read_lang=""
 read_role="primary"
 lang_resolve_note=""
 config_errors=""
+config_from=""
 mirror_lines=""
 lang_helper="$(CDPATH= cd -- "$(dirname -- "$0")/../scripts" 2>/dev/null && pwd)/llmdoc-lang.sh"
 if [ -f "$lang_helper" ]; then
@@ -33,6 +34,7 @@ if [ -f "$lang_helper" ]; then
       read_role=?*) read_role="${kv#*=}" ;;
       note=*) lang_resolve_note="${kv#*=}" ;;
       config_errors=*) config_errors="${kv#*=}" ;;
+      config_from=*) config_from="$(printf '%s' "${kv#*=}" | tr -d '"\\')" ;;  # embedded in JSON
       mirror=?*) mirror_lines="${mirror_lines}${kv#*=}
 " ;;
     esac
@@ -170,7 +172,8 @@ drift_note="$(watermark_drift_note 2>/dev/null || true)"
 language_note() {
   [ -f "$lang_helper" ] || return 0
   out=""
-  [ -z "$config_errors" ] || out=".llmdoc.conf errors (fix the file): ${config_errors}."
+  [ -z "$config_from" ] || out="llmdoc language: this worktree has no .llmdoc.conf; using the main worktree's ${config_from}/.llmdoc.conf (read-only here)."
+  [ -z "$config_errors" ] || out="${out:+$out }.llmdoc.conf errors (fix the file${config_from:+ in ${config_from}/}): ${config_errors}."
   [ -z "$lang_resolve_note" ] || out="${out:+$out }llmdoc language: ${lang_resolve_note}."
   if [ "$read_role" = mirror ]; then
     out="${out:+$out }llmdoc language: reading ${read_dir}/, the ${read_lang} mirror of the primary ${primary_dir}/ (${primary_lang:-primary language}). Edit docs only in ${primary_dir}/ via /llmdoc:update, never in ${read_dir}/; state/ and memory/ exist only in ${primary_dir}/."

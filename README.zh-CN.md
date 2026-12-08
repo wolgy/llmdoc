@@ -171,7 +171,7 @@ sync: auto                   # auto = 每次 /llmdoc:update 刷新；manual = �
 default-read: zh-CN          # 未设置 LLMDOC_LANG 时会话读取的语言
 ```
 
-- **配置可以只留在本地。** 每个镜像的 manifest 记录了来源目录、两种语言和同步方式，所以没有 `.llmdoc.conf` 的队友也会得到同样的漂移排除、`auto` 刷新和 `LLMDOC_LANG` 行为。只有在首次翻译前声明镜像、修改同步方式或设置 `default-read` 时才需要这个文件。
+- **配置可以只留在本地。** 每个镜像的 manifest 记录了来源目录、两种语言和同步方式，所以没有 `.llmdoc.conf` 的队友也会得到同样的漂移排除、`auto` 刷新和 `LLMDOC_LANG` 行为。只有在首次翻译前声明镜像、修改同步方式或设置 `default-read` 时才需要这个文件。没有自己副本的关联 worktree（例如 agent 的隔离 worktree）会只读地使用主 worktree 中被 git-ignore 的 `.llmdoc.conf`。
 - **单向派生。** 即使会话读的是镜像，`recorder` 也只用主语言写主文档根。镜像只由翻译步骤写入，因此永远不会出现主文档根没有的事实。`state/`（水位线）和 `memory/`（`doc-gaps.md`）只存在于主文档根。
 - **每个读者自选语言。** 在仓库之外设置 `LLMDOC_LANG`：Claude Code 写在 `.claude/settings.local.json` → `{"env": {"LLMDOC_LANG": "en"}}`，Codex 则 `export LLMDOC_LANG=en`。SessionStart hook 加载对应文档根的 startup pack，并在会话上下文里点名该目录。
 - **是否过期是事实，不靠猜。** `<mirror>/state/mirror.md` 记录每个源文件与译文的 blob 哈希。hook 会列出落后于主文档根的镜像文档，并让读者改读这些文档的主版本；读主文档根的人能看到每个镜像落后多少。

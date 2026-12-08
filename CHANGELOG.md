@@ -11,6 +11,17 @@
 
 [中文版](CHANGELOG.zh-CN.md)
 
+## 2.5.0-team.5 — 2026-12-08
+
+### Changed: linked worktrees read the main worktree's git-ignored `.llmdoc.conf`
+
+Git does not copy an ignored file into a new worktree, so an agent in an isolated worktree (Claude Code `isolation: "worktree"`, Codex, `git worktree add`) lost every setting that only the config holds: the primary language (the language docs are written in, when there are no mirrors), mirrors declared but not yet translated, sync-mode overrides, and `default-read`.
+
+- **Fallback in `llmdoc-lang.sh`.** When the worktree has no `.llmdoc.conf` and its branch does not track one, the helper reads the main worktree's copy if that copy is untracked. The worktree's own config still wins; a tracked config is branch content and is never borrowed; a bare main repository is skipped; any git failure falls back to the old behavior.
+- **Visible source.** `resolve` prints `config_from=<main worktree>`, and the SessionStart language line names the borrowed file (and the file to fix when it has errors).
+- **Read-only.** A borrowed config counts as an existing language setup, so `init`/`team-init` do not write a config into the linked worktree; `languages.md` says to edit it in the main worktree.
+- `verify-lifecycle-hooks.sh` covers the borrowed config, the local override, and the tracked-on-branch case.
+
 ## 2.5.0-team.4 — 2026-12-08
 
 ### Changed: `/llmdoc:review` reviews the change set only

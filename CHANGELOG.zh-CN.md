@@ -10,6 +10,17 @@
 
 [English](CHANGELOG.md)
 
+## 2.5.0-team.5 — 2026-12-08
+
+### 变更:关联 worktree 读取主 worktree 中被 git-ignore 的 `.llmdoc.conf`
+
+git 不会把被忽略的文件复制到新 worktree,所以在隔离 worktree 中运行的 agent(Claude Code `isolation: "worktree"`、Codex、`git worktree add`)会丢失只存在于配置文件中的设置:主语言(没有镜像时就是文档的书写语言)、已声明但尚未翻译的镜像、同步方式覆盖,以及 `default-read`。
+
+- **`llmdoc-lang.sh` 增加回退。** 当 worktree 没有 `.llmdoc.conf` 且其分支也不跟踪该文件时,若主 worktree 中的副本未被跟踪,helper 就读取它。worktree 自己的配置仍然优先;被跟踪的配置属于分支内容,从不借用;主仓库为 bare 时跳过;任何 git 失败都回到原有行为。
+- **来源可见。** `resolve` 输出 `config_from=<主 worktree>`,SessionStart 的语言行会点名借用的文件(配置有错时也指明要修的文件)。
+- **只读。** 借用的配置算作已有语言配置,因此 `init`/`team-init` 不会往关联 worktree 写配置;`languages.md` 要求到主 worktree 修改。
+- `verify-lifecycle-hooks.sh` 覆盖借用配置、本地覆盖和分支已跟踪三种情况。
+
 ## 2.5.0-team.4 — 2026-12-08
 
 ### 变更:`/llmdoc:review` 只审变更集

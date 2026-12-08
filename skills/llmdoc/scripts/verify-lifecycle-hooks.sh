@@ -144,6 +144,46 @@ if command -v git >/dev/null 2>&1; then
   assert_contains "$(bash "$lang_helper" -C "$fixture" lint llmdoc-en must/basics.md)" "1 inline code span(s) with CJK text have no parenthesized gloss"
   printf '# Basics\n\n- team-baseline-path: ../base\n- owner `会话 appId` (session appId)\n' > "$fixture/llmdoc-en/must/basics.md"
   assert_not_contains "$(bash "$lang_helper" -C "$fixture" lint llmdoc-en must/basics.md)" "gloss"
+
+  # A git-ignored config is not copied into a linked worktree: the worktree borrows the main
+  # worktree's copy, unless it has its own or its branch tracks one.
+  wt_main="$fixture/wt-main"
+  wt_link="$fixture/wt-link"
+  (
+    mkdir -p "$wt_main/llmdoc"
+    cd "$wt_main"
+    git init -q
+    git config user.email fixture@example.invalid
+    git config user.name fixture
+    printf '# 索引\n' > llmdoc/index.md
+    printf '# 启动\n' > llmdoc/startup.md
+    printf '.llmdoc.conf\n' > .gitignore
+    git add -A
+    git commit -q -m fixture
+    printf 'primary: llmdoc zh-CN\n' > .llmdoc.conf
+    git worktree add -q -b wt-branch "$wt_link"
+  )
+  main_resolve="$(bash "$lang_helper" -C "$wt_main" resolve)"
+  assert_not_contains "$main_resolve" "config_from="
+  link_resolve="$(bash "$lang_helper" -C "$wt_link" resolve)"
+  assert_contains "$link_resolve" "config=present"
+  assert_contains "$link_resolve" "config_from="
+  assert_contains "$link_resolve" "primary_lang=zh-CN"
+  link_cold="$(CLAUDE_PROJECT_DIR="$wt_link" LLMDOC_LANG= "$session_script" cold)"
+  assert_contains "$link_cold" "using the main worktree's"
+  if command -v jq >/dev/null 2>&1; then
+    printf '%s' "$link_cold" | jq -e . >/dev/null || fail "borrowed-config cold-start output is not valid JSON"
+  fi
+  # The worktree's own config wins.
+  printf 'primary: llmdoc en\n' > "$wt_link/.llmdoc.conf"
+  own_resolve="$(bash "$lang_helper" -C "$wt_link" resolve)"
+  assert_contains "$own_resolve" "primary_lang=en"
+  assert_not_contains "$own_resolve" "config_from="
+  # A config tracked on the worktree's branch is never borrowed, even when deleted on disk.
+  (cd "$wt_link" && git add -f .llmdoc.conf && git commit -q -m conf && rm .llmdoc.conf)
+  tracked_resolve="$(bash "$lang_helper" -C "$wt_link" resolve)"
+  assert_contains "$tracked_resolve" "config=absent"
+  assert_not_contains "$tracked_resolve" "config_from="
 fi
 
 printf 'Lifecycle hook verification passed. fingerprint=%s\n' "$cold_fingerprint"

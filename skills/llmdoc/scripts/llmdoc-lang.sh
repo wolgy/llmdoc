@@ -7,8 +7,10 @@
 # Subcommands (project root = git toplevel of $CLAUDE_PROJECT_DIR or $PWD, override with -C <dir>):
 #   resolve                 print key=value lines: config (present|discovered|absent), primary_dir,
 #                           primary_lang, read_dir, read_lang, read_role (primary|mirror), note,
-#                           and one `mirror=<dir> <lang> <sync>` line per mirror. Without
-#                           .llmdoc.conf, mirrors are discovered from <dir>/state/mirror.md
+#                           and one `mirror=<dir> <lang> <sync>` line per mirror. A linked
+#                           worktree with no .llmdoc.conf (and none tracked) reads the main
+#                           worktree's untracked one (config_from=<main worktree>). Without
+#                           any config, mirrors are discovered from <dir>/state/mirror.md
 #                           manifests in top-level directories (config=discovered)
 #   pathspecs               print one git exclude pathspec per line covering every doc root
 #                           and .llmdoc.conf (for "is there source work?" diffs)
@@ -47,6 +49,28 @@ if command -v git >/dev/null 2>&1; then
 fi
 
 conf="$project_dir/$CONF_NAME"
+conf_from=""    # main worktree path when its untracked config is borrowed
+
+# A git-ignored config is not copied into linked worktrees (agent isolation, `git worktree
+# add`). When this worktree has no config and does not track one, borrow the main worktree's
+# untracked config, read-only. A tracked config is branch content: never borrowed.
+borrow_main_config() {
+  [ -f "$conf" ] && return 0
+  command -v git >/dev/null 2>&1 || return 0
+  git -C "$project_dir" ls-files --error-unmatch -- "$CONF_NAME" >/dev/null 2>&1 && return 0
+  git -C "$project_dir" cat-file -e "HEAD:$CONF_NAME" 2>/dev/null && return 0
+  main="$(git -C "$project_dir" worktree list --porcelain 2>/dev/null | awk '
+    NR == 1 && /^worktree / { sub(/^worktree /, ""); p = $0; next }
+    NR > 1 && /^$/ { exit }
+    /^bare$/ { p = "" }
+    END { print p }')"
+  [ -n "$main" ] && [ -f "$main/$CONF_NAME" ] || return 0
+  [ "$(cd -P -- "$main" 2>/dev/null && pwd -P)" != "$(cd -P -- "$project_dir" 2>/dev/null && pwd -P)" ] || return 0
+  git -C "$main" ls-files --error-unmatch -- "$CONF_NAME" >/dev/null 2>&1 && return 0
+  conf="$main/$CONF_NAME"
+  conf_from="$main"
+}
+borrow_main_config
 
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
@@ -425,6 +449,7 @@ case "$sub" in
   resolve)
     resolve_read
     printf 'config=%s\n' "$config_state"
+    [ -z "$conf_from" ] || printf 'config_from=%s\n' "$conf_from"
     [ -z "$config_errors" ] || printf 'config_errors=%s\n' "$config_errors"
     printf 'primary_dir=%s\nprimary_lang=%s\nread_dir=%s\nread_lang=%s\nread_role=%s\nnote=%s\n' \
       "$primary_dir" "$primary_lang" "$read_dir" "$read_lang" "$read_role" "$note"

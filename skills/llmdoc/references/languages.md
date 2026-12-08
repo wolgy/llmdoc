@@ -35,6 +35,8 @@ default-read: zh-CN            # language a session reads when LLMDOC_LANG is un
 
 The file may be committed or kept untracked (git-ignored, per person). Either works, because every recorded mirror also describes itself: its manifest header (`<mirror>/state/mirror.md`) names the source root, the source language, the mirror language, and the sync mode. Without `.llmdoc.conf`, the helper discovers mirrors from those manifests in top-level directories (`config=discovered`), so drift checks, the update loop-breaker, `auto` refresh, and `LLMDOC_LANG` behave the same for every teammate. The config is needed only to declare a mirror before its first translation, to change a mirror's sync mode (re-record afterwards), or to set `default-read`. When it exists, it wins over the manifests.
 
+Linked worktrees: git does not copy an ignored file into a new worktree (agent isolation, `git worktree add`). When the worktree has no `.llmdoc.conf` and its branch does not track one, the helper reads the main worktree's copy if that copy is untracked, and `resolve` prints `config_from=<main worktree>`. A borrowed config is read-only: never write or create it from a linked worktree; edit it in the main worktree, or create a local `.llmdoc.conf` in the linked worktree, which then wins. A tracked config is branch content and is never borrowed.
+
 ## Read root: `LLMDOC_LANG` (per person, untracked)
 
 Which language a person's sessions read is a personal choice, like any other machine-local setting. Set it outside the repository:
@@ -142,7 +144,7 @@ There is no in-place switch. To promote a mirror: bring it fully up to date, swa
 
 `scripts/llmdoc-lang.sh` (in this skill) holds every deterministic step. Run it from the project root, or pass `-C <project-root>`:
 
-- `resolve`: prints the config state (`present`, `discovered` from manifests, or `absent`), primary, read root, a note, and the mirror list as `key=value` lines
+- `resolve`: prints the config state (`present`, `discovered` from manifests, or `absent`), `config_from` when the config is borrowed from the main worktree, primary, read root, a note, and the mirror list as `key=value` lines
 - `pathspecs`: git exclude pathspecs for every doc root and `.llmdoc.conf`
 - `status <mirror>`: one `<state> <path>` line per mirrorable path
 - `record <mirror> <path>...`: records blobs after translation; refuses a path whose mirror file is missing, or an orphan whose mirror file still exists
